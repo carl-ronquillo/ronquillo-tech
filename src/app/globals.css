@@ -1,26 +1,153 @@
 @import "tailwindcss";
 
+@theme {
+  /* Color Palette */
+  --color-navy-950: #070E24;
+  --color-navy-900: #0B1737;
+  --color-navy-800: #12224D;
+  --color-navy-700: #1C336B;
+  --color-haze: #8C9BC0;
+  --color-cream-50: #FBF7EC;
+  --color-cream-100: #F4EDDC;
+  --color-cream-300: #D9CFB6;
+  --color-amber: #E8A04C;
+
+  /* Typography */
+  --font-display: var(--font-display), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-hanken-grotesk), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-ibm-plex-mono), ui-monospace, SFMono-Regular, monospace;
+
+  /* Spacing Scale (4px base) */
+  --spacing-1: 0.25rem;
+  --spacing-2: 0.5rem;
+  --spacing-3: 0.75rem;
+  --spacing-4: 1rem;
+  --spacing-5: 1.25rem;
+  --spacing-6: 1.5rem;
+  --spacing-8: 2rem;
+  --spacing-10: 2.5rem;
+  --spacing-12: 3rem;
+  --spacing-16: 4rem;
+  --spacing-20: 5rem;
+  --spacing-24: 6rem;
+
+  /* Radii */
+  --radius-panel: 1.5rem;
+  --radius-pill: 9999px;
+}
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --section-pad: clamp(3.5rem, 6vw + 1.5rem, 7rem);
+  --container-max: 75rem;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+html {
+  scroll-behavior: smooth;
+  background-color: var(--color-navy-950);
+  color: var(--color-cream-50);
+  font-family: var(--font-sans);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
   }
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  overflow-x: clip;
+  background-color: var(--color-navy-950);
+  color: var(--color-cream-50);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Global accessible focus ring in amber */
+:focus-visible {
+  outline: 2px solid var(--color-amber);
+  outline-offset: 3px;
+}
+
+/* Section container & padding utilities */
+.section-band {
+  padding-block: var(--section-pad);
+}
+
+.site-container {
+  width: 100%;
+  max-width: var(--container-max);
+  margin-inline: auto;
+  padding-inline: clamp(1rem, 3vw, 2.5rem);
+}
+
+/* Static CSS fallback for hero cloud + fluted reeded glass */
+.hero-fluted-fallback {
+  background-color: var(--color-navy-950);
+  background-image:
+    repeating-linear-gradient(
+      90deg,
+      rgba(251, 247, 236, 0.055) 0px,
+      rgba(251, 247, 236, 0.055) 1.5px,
+      rgba(7, 14, 36, 0.34) 1.5px,
+      rgba(7, 14, 36, 0.34) 7px,
+      rgba(140, 155, 192, 0.08) 7px,
+      rgba(140, 155, 192, 0.08) 10px
+    ),
+    radial-gradient(ellipse 72% 58% at 24% 38%, rgba(140, 155, 192, 0.32), transparent 68%),
+    radial-gradient(ellipse 62% 52% at 68% 36%, rgba(217, 207, 182, 0.16), transparent 64%),
+    radial-gradient(ellipse 90% 65% at 50% 78%, rgba(28, 51, 107, 0.72), transparent 72%);
+}
+
+/* Static fluted accent at band edges */
+.fluted-edge-navy {
+  height: 1.25rem;
+  background-color: var(--color-navy-900);
+  background-image: repeating-linear-gradient(
+    90deg,
+    rgba(251, 247, 236, 0.06) 0px,
+    rgba(251, 247, 236, 0.06) 2px,
+    rgba(7, 14, 36, 0.45) 2px,
+    rgba(7, 14, 36, 0.45) 12px
+  );
+}
+
+.fluted-edge-cream {
+  height: 1.25rem;
+  background-color: var(--color-cream-100);
+  background-image: repeating-linear-gradient(
+    90deg,
+    rgba(11, 23, 55, 0.06) 0px,
+    rgba(11, 23, 55, 0.06) 2px,
+    rgba(251, 247, 236, 0.65) 2px,
+    rgba(251, 247, 236, 0.65) 12px
+  );
+}
+
+/* Hero load sequence (< 600ms) */
+@keyframes hero-rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.hero-enter {
+  animation: hero-rise 480ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.hero-enter-delay {
+  animation: hero-rise 520ms cubic-bezier(0.22, 1, 0.36, 1) 80ms both;
 }
