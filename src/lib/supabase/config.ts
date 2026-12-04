@@ -1,10 +1,27 @@
+function normalizeSupabaseUrl(raw: string | undefined): string {
+  const trimmed = (raw ?? "").trim().replace(/^['"]|['"]$/g, "");
+  if (!trimmed) return "";
+
+  try {
+    const parsed = new URL(trimmed);
+    if (parsed.protocol !== "https:" && parsed.protocol !== "http:") {
+      return "";
+    }
+    return parsed.origin;
+  } catch {
+    return "";
+  }
+}
+
 export function getSupabaseConfig() {
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+  const url = normalizeSupabaseUrl(process.env.NEXT_PUBLIC_SUPABASE_URL);
+  const anonKey = (process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ?? "")
+    .trim()
+    .replace(/^['"]|['"]$/g, "");
 
   return {
-    url: url ?? "",
-    anonKey: anonKey ?? "",
+    url,
+    anonKey,
     isConfigured: Boolean(url && anonKey),
   };
 }
