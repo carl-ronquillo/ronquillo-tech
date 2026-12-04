@@ -92,9 +92,9 @@ export default async function HomePage() {
            ================================================================ */}
         <section
           id="top"
-          className="relative flex min-h-dvh flex-col justify-center gap-12 pt-28 pb-16 md:pt-36 md:pb-20"
+          className="relative flex min-h-dvh flex-col justify-between gap-12 pt-28 pb-10 md:pt-36"
         >
-          <div className="site-container relative z-10 space-y-12">
+          <div className="site-container relative z-10 my-auto space-y-12">
             {/* Editorial Identity Header */}
             <div className="space-y-8">
               <div className="flex flex-col gap-6 sm:flex-row sm:items-center sm:gap-8">
@@ -122,9 +122,7 @@ export default async function HomePage() {
                 </div>
 
                 <div>
-                  <p className="eyebrow">
-                    {profile.location} · BS Computer Science, PLP
-                  </p>
+                  <p className="eyebrow">Portfolio</p>
                   <h1 className="mt-4 font-display text-[clamp(3.25rem,8.8vw,7.5rem)] leading-[0.94] font-normal tracking-[0.01em] text-[#fff6ed]">
                     Carl <span className="em">Ronquillo</span>
                   </h1>
@@ -171,6 +169,18 @@ export default async function HomePage() {
 
             {/* Social Strip + Live 365-Day GitHub Contribution Graph */}
             <GithubActivity calendar={githubCalendar} contacts={contacts} />
+          </div>
+
+          <div className="relative z-10 mt-auto">
+            <div className="site-container">
+              <div className="relative h-px w-full bg-fg/15" aria-hidden="true">
+                <span className="rule-grow absolute top-0 left-0 h-0.5 bg-lime" />
+              </div>
+              <div className="flex flex-wrap items-center justify-between gap-x-8 gap-y-2 pt-4 font-mono text-xs text-fg-soft">
+                <p>{profile.location}</p>
+                <p>BS Computer Science, PLP</p>
+              </div>
+            </div>
           </div>
         </section>
 
