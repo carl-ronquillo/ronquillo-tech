@@ -67,8 +67,8 @@ export default async function ProjectDetailPage({ params }: ProjectPageProps) {
     .filter(Boolean);
 
   return (
-    <main id="main-content" className="flex-1 scrim text-fg">
-      <div className="site-container py-10 md:py-16">
+    <main id="main-content" className="flex-1 text-fg">
+      <div className="site-container pt-24 pb-16">
         <div className="flex flex-wrap items-center gap-4 border-b border-fg/15 pb-6">
           <Link id="nav-logo" href="/" aria-label="Carl Ronquillo, home" className="grid h-11 w-11 place-items-center rounded-full border border-fg/15 bg-glass"><Logo size={26} /></Link>
           <Link

@@ -1,16 +1,22 @@
-import { LightTrails } from "@/components/light-trails";
-import { Preloader } from "@/components/preloader";
+import { Suspense } from "react";
+import { MotionLayer } from "@/components/motion-layer";
+import { getPublicProfile } from "@/lib/data";
+import { getPublicStorageUrl } from "@/lib/supabase/config";
 
-export default function SiteLayout({
+export default async function SiteLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const profile = await getPublicProfile();
+  const slideImageUrl = getPublicStorageUrl("media", profile.photo_path);
+
   return (
     <>
-      <LightTrails />
-      <Preloader />
-      {children}
+      <Suspense fallback={null}>
+        <MotionLayer slideImageUrl={slideImageUrl} />
+      </Suspense>
+      <div className="site-content flex flex-1 flex-col">{children}</div>
     </>
   );
 }

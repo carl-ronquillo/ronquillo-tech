@@ -1,14 +1,12 @@
 import Image from "next/image";
 import Link from "next/link";
-import type { CSSProperties } from "react";
 import { HeroPanel } from "@/components/hero-panel";
 import { GitHubMark, LinkedInMark } from "@/components/icons";
 import { Logo } from "@/components/logo";
-import { CountUp, Magnetic, Reveal, ScrollProgress } from "@/components/motion";
+import { CountUp, Magnetic, Reveal } from "@/components/motion";
 import { ProjectMedia } from "@/components/project-media";
 import { SectionHeader } from "@/components/section-header";
 import { Showcase } from "@/components/showcase";
-import { SiteNav } from "@/components/site-nav";
 import { SiteYear } from "@/components/site-year";
 import { Stories, type StoryItem } from "@/components/stories";
 import { Timeline } from "@/components/timeline";
@@ -18,8 +16,6 @@ import { getPublicStorageUrl } from "@/lib/supabase/config";
 
 type PortfolioData = Awaited<ReturnType<typeof getPublicPortfolioData>>;
 type ProjectT = PortfolioData["projects"][number];
-
-const d = (ms: number) => ({ "--d": `${ms}ms` }) as CSSProperties;
 
 export default async function HomePage() {
   const {
@@ -107,34 +103,19 @@ export default async function HomePage() {
 
   return (
     <>
-      <ScrollProgress />
-      <SiteNav
-        fullName={profile.full_name}
-        contacts={contacts}
-        showExperience={showExperience}
-        showCertificates={showCertificates}
-      />
-
       <main id="main-content" className="flex-1">
         {/* ================================================================
             HERO
            ================================================================ */}
         <section
           id="top"
-          data-trails="hero"
           className="relative flex min-h-dvh items-center overflow-hidden pt-28 pb-32 md:pt-32"
         >
-          <div aria-hidden="true" className="hero-glow" />
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_62%_70%_at_24%_54%,rgba(5,8,5,0.62),transparent_74%)]"
-          />
-
           <div className="site-container relative z-10 grid w-full items-center gap-14 lg:grid-cols-12">
             <div className="lg:col-span-7">
-              <div className="hero-in flex items-center gap-5" style={d(0)}>
+              <div className="flex items-center gap-5">
                 <div className="story-ring h-24 w-24 shrink-0 rounded-full p-[3px] md:h-[8.5rem] md:w-[8.5rem]">
-                  <div className="relative h-full w-full overflow-hidden rounded-full border-[3px] border-ink-950 bg-ink-800">
+                  <div className="relative h-full w-full overflow-hidden rounded-full border-[3px] border-black bg-ink-800">
                     {profilePhotoUrl ? (
                       <Image
                         src={profilePhotoUrl}
@@ -158,30 +139,18 @@ export default async function HomePage() {
                 <p className="eyebrow">Portfolio</p>
               </div>
 
-              <h1
-                className="hero-in mt-8 text-[clamp(3.25rem,9vw,8rem)] leading-[0.92] font-light tracking-[-0.045em] text-fg"
-                style={d(120)}
-              >
+              <h1 className="mt-8 font-display text-[clamp(3.25rem,9vw,7.5rem)] leading-[0.95] font-normal tracking-[0.01em] text-[#fff6ed]">
                 Carl <span className="em">Ronquillo</span>
               </h1>
 
-              <p
-                className="hero-in mt-7 max-w-xl text-xl leading-snug text-fg-soft sm:text-2xl"
-                style={d(240)}
-              >
+              <p className="mt-7 max-w-xl text-xl leading-snug font-light text-fg-soft sm:text-2xl">
                 {profile.headline}
               </p>
-              <p
-                className="hero-in mt-4 max-w-xl text-sm leading-relaxed text-mute sm:text-base"
-                style={d(340)}
-              >
+              <p className="mt-4 max-w-xl text-sm leading-relaxed font-light text-[#d1d5db] sm:text-base">
                 {profile.bio}
               </p>
 
-              <div
-                className="hero-in mt-9 flex flex-wrap items-center gap-4"
-                style={d(440)}
-              >
+              <div className="mt-9 flex flex-wrap items-center gap-4">
                 <Magnetic>
                   <a
                     href="/resume.pdf"
@@ -208,7 +177,7 @@ export default async function HomePage() {
               </div>
             </div>
 
-            <div className="hero-in lg:col-span-5" style={d(540)}>
+            <div className="lg:col-span-5">
               <div className="float-slow mx-auto w-full max-w-md lg:ml-auto">
                 <HeroPanel
                   headline={profile.headline}
@@ -235,7 +204,7 @@ export default async function HomePage() {
         {/* ================================================================
             WORK
            ================================================================ */}
-        <section id="work" data-trails="work" className="section-pad scrim">
+        <section id="work" className="section-pad">
           <div className="site-container">
             <Reveal>
               <SectionHeader index={workNum} label="Work">
@@ -284,7 +253,7 @@ export default async function HomePage() {
         {/* ================================================================
             ABOUT
            ================================================================ */}
-        <section id="about" data-trails="calm" className="section-pad scrim">
+        <section id="about" className="section-pad">
           <div className="site-container">
             <Reveal>
               <SectionHeader index={aboutNum} label="About">
@@ -294,7 +263,7 @@ export default async function HomePage() {
 
             <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-14">
               <Reveal className="lg:col-span-7">
-                <p className="text-[clamp(1.5rem,2.8vw,2.5rem)] leading-[1.2] font-light tracking-[-0.025em] text-fg-soft">
+                <p className="text-[clamp(1.5rem,2.8vw,2.5rem)] leading-[1.2] font-light tracking-[-0.02em] text-fg-soft">
                   {profile.bio}
                 </p>
               </Reveal>
@@ -367,7 +336,7 @@ export default async function HomePage() {
             STACK
            ================================================================ */}
         {skillCategories.length > 0 && (
-          <section id="stack" data-trails="calm" className="section-pad scrim">
+          <section id="stack" className="section-pad">
             <div className="site-container">
               <Reveal>
                 <SectionHeader index={stackNum} label="Technical skills">
@@ -406,11 +375,7 @@ export default async function HomePage() {
             EXPERIENCE
            ================================================================ */}
         {showExperience && (
-          <section
-            id="experience"
-            data-trails="calm"
-            className="section-pad scrim"
-          >
+          <section id="experience" className="section-pad">
             <div className="site-container">
               <Reveal>
                 <SectionHeader index={experienceNum} label="Experience">
@@ -469,11 +434,7 @@ export default async function HomePage() {
             CERTIFICATES
            ================================================================ */}
         {showCertificates && (
-          <section
-            id="certificates"
-            data-trails="calm"
-            className="section-pad scrim"
-          >
+          <section id="certificates" className="section-pad">
             <div className="site-container">
               <Reveal>
                 <SectionHeader index={certificatesNum} label="Certificates">
@@ -546,33 +507,15 @@ export default async function HomePage() {
         {/* ================================================================
             LIME STATEMENT BLOCK
            ================================================================ */}
-        <section data-trails="calm" className="px-3 py-10 sm:px-6 sm:py-16">
+        <section className="px-3 py-10 sm:px-6 sm:py-16">
           <Reveal>
-            <div className="relative mx-auto max-w-[78rem] overflow-hidden rounded-[2rem] bg-lime p-8 text-ink-950 sm:rounded-[2.5rem] sm:p-14 lg:p-20">
-              <svg
-                aria-hidden="true"
-                focusable="false"
-                className="pointer-events-none absolute inset-0 h-full w-full opacity-[0.14]"
-                viewBox="0 0 1200 500"
-                preserveAspectRatio="xMidYMid slice"
-                fill="none"
-              >
-                {[0, 8, 16, 24, 32, 40].map((o) => (
-                  <path
-                    key={o}
-                    d={`M-50 ${380 + o} C 250 ${40 + o}, 520 ${520 + o}, 820 ${240 + o} S 1100 ${60 + o}, 1260 ${180 + o}`}
-                    stroke="#050805"
-                    strokeWidth="1.2"
-                  />
-                ))}
-              </svg>
-
+            <div className="relative mx-auto max-w-[78rem] overflow-hidden rounded-[2rem] bg-lime p-8 text-black sm:rounded-[2.5rem] sm:p-14 lg:p-20">
               <div className="relative flex flex-col justify-between gap-10 md:flex-row md:items-end">
                 <div>
                   <p className="font-mono text-xs tracking-[0.14em] uppercase opacity-70">
                     Next step
                   </p>
-                  <h2 className="mt-5 max-w-3xl text-[clamp(2.5rem,6.5vw,5.5rem)] leading-[0.98] font-light tracking-[-0.04em]">
+                  <h2 className="mt-5 max-w-3xl font-display text-[clamp(2.5rem,6.5vw,5.5rem)] leading-[0.98] font-normal">
                     Let&apos;s build something <span className="em">together</span>.
                   </h2>
                   <p className="mt-6 max-w-lg text-base leading-relaxed opacity-80">
@@ -583,9 +526,12 @@ export default async function HomePage() {
                 <a
                   href={`mailto:${contacts.email}`}
                   aria-label={`Email ${profile.full_name}`}
-                  className="group grid h-20 w-20 shrink-0 place-items-center rounded-full bg-ink-950 text-lime transition-transform duration-500 hover:scale-110 hover:-rotate-12 sm:h-24 sm:w-24"
+                  className="group grid h-20 w-20 shrink-0 place-items-center rounded-full bg-black text-lime transition-transform duration-500 hover:scale-110 hover:-rotate-12 sm:h-24 sm:w-24"
                 >
-                  <span aria-hidden="true" className="text-3xl transition-transform duration-500 group-hover:translate-x-0.5 group-hover:-translate-y-0.5">
+                  <span
+                    aria-hidden="true"
+                    className="text-3xl transition-transform duration-500 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                  >
                     ↗
                   </span>
                 </a>
@@ -597,7 +543,7 @@ export default async function HomePage() {
         {/* ================================================================
             CONTACT
            ================================================================ */}
-        <section id="contact" data-trails="contact" className="section-pad">
+        <section id="contact" className="section-pad">
           <div className="site-container">
             <Reveal>
               <SectionHeader index={contactNum} label="Contact">
@@ -666,6 +612,7 @@ export default async function HomePage() {
             </Reveal>
           </div>
         </section>
+
         {/* ================================================================
             FINAL SHOWCASE (LAPTOP MOCKUP)
            ================================================================ */}
@@ -675,7 +622,7 @@ export default async function HomePage() {
       {/* ==================================================================
           FOOTER
          ================================================================== */}
-      <footer className="relative overflow-hidden border-t border-fg/10 bg-ink-950/85">
+      <footer className="relative overflow-hidden border-t border-fg/10 bg-black/45 backdrop-blur-sm">
         <div
           aria-hidden="true"
           className="pointer-events-none absolute -right-10 -bottom-24 text-fg opacity-[0.045] sm:-right-4"
@@ -813,7 +760,7 @@ function ProjectCard({
       >
         <div>
           <h3
-            className={`font-medium tracking-[-0.025em] text-fg ${
+            className={`font-medium tracking-[-0.02em] text-fg ${
               wide ? "text-2xl sm:text-3xl" : "text-lg sm:text-xl"
             }`}
           >
