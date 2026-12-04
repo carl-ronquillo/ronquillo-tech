@@ -1,4 +1,4 @@
-import { TrailsFallback } from "@/components/trails-fallback";
+import { LightTrails } from "@/components/light-trails";
 
 export default function SiteLayout({
   children,
@@ -7,12 +7,7 @@ export default function SiteLayout({
 }>) {
   return (
     <>
-      <div
-        aria-hidden="true"
-        className="pointer-events-none fixed inset-0 -z-10"
-      >
-        <TrailsFallback />
-      </div>
+      <LightTrails />
       {children}
     </>
   );
