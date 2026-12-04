@@ -1,7 +1,11 @@
 import type { MetadataRoute } from "next";
-import { getPublicProjects } from "@/lib/data";
+import { cacheTag } from "next/cache";
+import { CACHE_TAGS, getPublicProjects } from "@/lib/data";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  "use cache";
+  cacheTag(CACHE_TAGS.projects);
+
   const siteUrl = (
     process.env.NEXT_PUBLIC_SITE_URL ?? "https://ronquillo-tech.vercel.app"
   ).replace(/\/+$/, "");
@@ -10,7 +14,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   const projectEntries: MetadataRoute.Sitemap = projects.map((project) => ({
     url: `${siteUrl}/projects/${project.slug}`,
-    lastModified: project.updated_at ? new Date(project.updated_at) : new Date(),
+    lastModified: project.updated_at ? new Date(project.updated_at) : undefined,
     changeFrequency: "monthly",
     priority: 0.8,
   }));
@@ -18,7 +22,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   return [
     {
       url: siteUrl,
-      lastModified: new Date(),
       changeFrequency: "weekly",
       priority: 1,
     },

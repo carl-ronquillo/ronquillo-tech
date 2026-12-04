@@ -37,7 +37,8 @@ export function OrbitBackdrop() {
       preserveAspectRatio="xMidYMid slice"
       className="pointer-events-none absolute inset-0 h-full w-full opacity-[0.14]"
     >
-      {/* Concentric orbit rings */}
+      {/* Concentric orbit rings (slow rotation) */}
+      <g className="orbit-spin" style={{ transformOrigin: "780px 360px" }}>
       <circle
         cx="780"
         cy="360"
@@ -55,6 +56,7 @@ export function OrbitBackdrop() {
         strokeWidth="0.75"
         strokeDasharray="2 8"
       />
+      </g>
       {/* Half-disc horizon arc */}
       <path
         d="M 160 660 A 440 440 0 0 1 1040 660"

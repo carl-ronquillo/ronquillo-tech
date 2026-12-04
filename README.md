@@ -12,7 +12,7 @@ Personal developer portfolio and content management system for **Carl C. Ronquil
 
 ## Architecture & Assumptions
 
-- **Education** is fixed in code at `src/content/education.ts` (Pamantasan ng Lungsod ng Pasig, BS Computer Science, 2023 – Present) and is intentionally not editable from the admin dashboard.
+- **Education** is mentioned as a single line ("BS Computer Science, PLP") in the hero. There is no separate Education section.
 - **Public Caching & Revalidation:** Public reads use a cookie-less anon Supabase client cached with Next.js `'use cache'` and `cacheTag`, updated on demand via `updateTag` and `revalidatePath` whenever the admin saves changes.
 - **Fallback Behavior:** When Supabase environment variables are not yet configured locally, public pages fall back cleanly to placeholder/seed defaults so `npm run build` and local previews do not crash.
 - **Seeded Project Stacks (to verify):** The initial tech stacks in `supabase/seed.sql` for *StudioSprint*, *Lumora*, *Bayt Al Qudra*, and *Alumni Employability Prediction Tracer Website* reflect resume entries and should be reviewed/refined in `/admin` if any exact library versions or tools changed.

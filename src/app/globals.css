@@ -151,3 +151,310 @@ body {
 .hero-enter-delay {
   animation: hero-rise 520ms cubic-bezier(0.22, 1, 0.36, 1) 80ms both;
 }
+
+/* ==========================================================================
+   Motion system
+   ========================================================================== */
+html {
+  scroll-padding-top: 5.5rem;
+}
+
+@keyframes spin-slow {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes word-up {
+  to {
+    transform: translateY(0);
+  }
+}
+
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes float-slow {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-9px);
+  }
+}
+
+@keyframes marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@keyframes story-in {
+  from {
+    opacity: 0;
+    transform: translateY(26px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes nav-in {
+  from {
+    opacity: 0;
+    transform: translateX(-28px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes menu-in {
+  from {
+    opacity: 0;
+    clip-path: circle(0% at calc(100% - 2.5rem) 2.5rem);
+  }
+  to {
+    opacity: 1;
+    clip-path: circle(150% at calc(100% - 2.5rem) 2.5rem);
+  }
+}
+
+@keyframes cue {
+  0% {
+    transform: scaleY(0);
+    transform-origin: top;
+  }
+  50% {
+    transform: scaleY(1);
+    transform-origin: top;
+  }
+  51% {
+    transform-origin: bottom;
+  }
+  100% {
+    transform: scaleY(0);
+    transform-origin: bottom;
+  }
+}
+
+@keyframes rule-grow {
+  from {
+    width: 0;
+  }
+  to {
+    width: 8rem;
+  }
+}
+
+/* Headline word mask reveal (runs on load, CSS only) */
+.word-mask {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: top;
+  padding-bottom: 0.14em;
+  margin-bottom: -0.14em;
+}
+
+.word {
+  display: inline-block;
+  transform: translateY(112%);
+  animation: word-up 1000ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.fade-up {
+  opacity: 0;
+  animation: fade-up 850ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.float-slow {
+  animation: float-slow 7s ease-in-out infinite;
+}
+
+.rule-grow {
+  animation: rule-grow 1200ms cubic-bezier(0.22, 1, 0.36, 1) 600ms both;
+}
+
+.scroll-cue-line {
+  animation: cue 2.4s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+}
+
+.nav-link-in {
+  opacity: 0;
+  animation: nav-in 600ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.menu-overlay {
+  animation: menu-in 520ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.story-slide {
+  animation: story-in 520ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.orbit-spin {
+  animation: spin-slow 140s linear infinite;
+}
+
+/* Scroll reveal (see <Reveal />) */
+[data-reveal] {
+  opacity: 0;
+  transition:
+    opacity 900ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 1000ms cubic-bezier(0.22, 1, 0.36, 1),
+    filter 900ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform, opacity;
+}
+
+[data-reveal="up"] {
+  transform: translateY(44px);
+}
+
+[data-reveal="scale"] {
+  transform: translateY(28px) scale(0.94);
+}
+
+[data-reveal="left"] {
+  transform: translateX(-44px);
+}
+
+[data-reveal="blur"] {
+  transform: translateY(26px);
+  filter: blur(12px);
+}
+
+[data-reveal][data-shown="true"] {
+  opacity: 1;
+  transform: none;
+  filter: none;
+}
+
+@media (scripting: none) {
+  [data-reveal] {
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+}
+
+/* Marquee */
+.marquee-track {
+  animation: marquee 48s linear infinite;
+}
+
+.marquee-reverse {
+  animation-direction: reverse;
+}
+
+.marquee:hover .marquee-track {
+  animation-play-state: paused;
+}
+
+/* Logo */
+.logo-orbit {
+  animation: spin-slow 18s linear infinite;
+}
+
+.logo-link:hover .logo-orbit {
+  animation-duration: 3s;
+}
+
+.logo-mark {
+  transition: transform 500ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.logo-link:hover .logo-mark {
+  transform: rotate(-8deg) scale(1.06);
+}
+
+/* Instagram style story rings */
+.story-ring {
+  position: relative;
+}
+
+.story-ring::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  background: conic-gradient(
+    from 0deg,
+    var(--color-cream-50),
+    var(--color-amber),
+    var(--color-cream-300),
+    var(--color-navy-700),
+    var(--color-cream-50)
+  );
+  animation: spin-slow 9s linear infinite;
+}
+
+.story-bubble-ring {
+  background: conic-gradient(
+    from 0deg,
+    var(--color-navy-950),
+    var(--color-amber),
+    var(--color-navy-700),
+    var(--color-navy-950)
+  );
+}
+
+.story-bubble:hover .story-bubble-ring {
+  animation: spin-slow 2.4s linear infinite;
+}
+
+.story-bubble {
+  transition: transform 300ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.story-bubble:hover {
+  transform: translateY(-3px) scale(1.04);
+}
+
+/* Animated underline link */
+.link-underline {
+  background-image: linear-gradient(currentColor, currentColor);
+  background-repeat: no-repeat;
+  background-position: 0 100%;
+  background-size: 100% 2px;
+  transition: background-size 500ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.link-underline:hover {
+  background-size: 0% 2px;
+  background-position: 100% 100%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-reveal] {
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+
+  .marquee-track,
+  .orbit-spin,
+  .float-slow,
+  .story-ring::before,
+  .logo-orbit {
+    animation: none !important;
+  }
+
+  .word {
+    transform: none;
+  }
+
+  .fade-up {
+    opacity: 1;
+  }
+}
