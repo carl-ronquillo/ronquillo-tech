@@ -7,6 +7,7 @@ import { Logo } from "@/components/logo";
 import { CountUp, Magnetic, Reveal, ScrollProgress } from "@/components/motion";
 import { ProjectMedia } from "@/components/project-media";
 import { SectionHeader } from "@/components/section-header";
+import { Showcase } from "@/components/showcase";
 import { SiteNav } from "@/components/site-nav";
 import { SiteYear } from "@/components/site-year";
 import { Stories, type StoryItem } from "@/components/stories";
@@ -671,6 +672,10 @@ export default async function HomePage() {
             </Reveal>
           </div>
         </section>
+        {/* ================================================================
+            FINAL SHOWCASE (LAPTOP MOCKUP)
+           ================================================================ */}
+        <Showcase headline={profile.headline} />
       </main>
 
       {/* ==================================================================
