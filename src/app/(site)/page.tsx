@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { HeroPanel } from "@/components/hero-panel";
+import { GithubActivity } from "@/components/github-activity";
 import { GitHubMark, LinkedInMark } from "@/components/icons";
 import { Logo } from "@/components/logo";
 import { CountUp, Magnetic, Reveal } from "@/components/motion";
@@ -11,6 +11,7 @@ import { SiteYear } from "@/components/site-year";
 import { Stories, type StoryItem } from "@/components/stories";
 import { Timeline } from "@/components/timeline";
 import { getPublicPortfolioData } from "@/lib/data";
+import { getGithubContributions } from "@/lib/github";
 import { formatDuration, formatIndexCode } from "@/lib/format";
 import { getPublicStorageUrl } from "@/lib/supabase/config";
 
@@ -31,25 +32,7 @@ export default async function HomePage() {
   const showExperience = settings.show_experience && experiences.length > 0;
   const showCertificates = settings.show_certificates && certificates.length > 0;
 
-  const featuredProjects = (() => {
-    const featured = projects.filter((p) => p.is_featured);
-    const rest = projects.filter((p) => !p.is_featured);
-    return [...featured, ...rest].slice(0, 2);
-  })();
-
-  const panelCategories = skillCategories
-    .slice(0, 5)
-    .map((c) => ({
-      name: c.name,
-      skills: c.skills.slice(0, 4).map((s) => s.name),
-    }))
-    .filter((c) => c.skills.length > 0);
-
-  const panelFeatured = featuredProjects.map((p) => ({
-    slug: p.slug,
-    code: formatIndexCode("PRJ", projects.indexOf(p)),
-    title: p.title,
-  }));
+  const githubCalendar = await getGithubContributions(contacts.github_url);
 
   const profilePhotoUrl = getPublicStorageUrl("media", profile.photo_path);
   const siteUrl =
@@ -109,19 +92,20 @@ export default async function HomePage() {
            ================================================================ */}
         <section
           id="top"
-          className="relative flex min-h-dvh flex-col justify-between gap-12 pt-28 pb-10 md:pt-32"
+          className="relative flex min-h-dvh flex-col justify-center gap-12 pt-28 pb-16 md:pt-36 md:pb-20"
         >
-          <div className="site-container relative z-10 my-auto grid w-full items-center gap-12 lg:grid-cols-12">
-            <div className="lg:col-span-7">
-              <div className="flex items-center gap-5">
-                <div className="story-ring h-24 w-24 shrink-0 rounded-full p-[3px] md:h-[8.5rem] md:w-[8.5rem]">
+          <div className="site-container relative z-10 space-y-12">
+            {/* Editorial Identity Header */}
+            <div className="space-y-8">
+              <div className="flex flex-col gap-6 sm:flex-row sm:items-center sm:gap-8">
+                <div className="story-ring h-24 w-24 shrink-0 rounded-full p-[3px] md:h-32 md:w-32">
                   <div className="relative h-full w-full overflow-hidden rounded-full border-[3px] border-black bg-ink-800">
                     {profilePhotoUrl ? (
                       <Image
                         src={profilePhotoUrl}
                         alt={profile.photo_alt ?? profile.full_name}
                         fill
-                        sizes="(max-width: 768px) 96px, 136px"
+                        sizes="(max-width: 768px) 96px, 128px"
                         priority
                         className="object-cover"
                       />
@@ -136,68 +120,57 @@ export default async function HomePage() {
                     )}
                   </div>
                 </div>
-                <p className="eyebrow">Portfolio</p>
+
+                <div>
+                  <p className="eyebrow">
+                    {profile.location} · BS Computer Science, PLP
+                  </p>
+                  <h1 className="mt-4 font-display text-[clamp(3.25rem,8.8vw,7.5rem)] leading-[0.94] font-normal tracking-[0.01em] text-[#fff6ed]">
+                    Carl <span className="em">Ronquillo</span>
+                  </h1>
+                </div>
               </div>
 
-              <h1 className="mt-8 font-display text-[clamp(3.25rem,9vw,7.5rem)] leading-[0.95] font-normal tracking-[0.01em] text-[#fff6ed]">
-                Carl <span className="em">Ronquillo</span>
-              </h1>
+              <div className="flex flex-col justify-between gap-8 border-t border-fg/12 pt-8 lg:flex-row lg:items-end">
+                <div className="max-w-2xl">
+                  <p className="text-xl leading-snug font-light text-fg-soft sm:text-2xl">
+                    {profile.headline}
+                  </p>
+                  <p className="mt-3 text-sm leading-relaxed font-light text-[#d1d5db] sm:text-base">
+                    {profile.bio}
+                  </p>
+                </div>
 
-              <p className="mt-7 max-w-xl text-xl leading-snug font-light text-fg-soft sm:text-2xl">
-                {profile.headline}
-              </p>
-              <p className="mt-4 max-w-xl text-sm leading-relaxed font-light text-[#d1d5db] sm:text-base">
-                {profile.bio}
-              </p>
-
-              <div className="mt-9 flex flex-wrap items-center gap-4">
-                <Magnetic>
+                <div className="flex flex-wrap items-center gap-4 lg:shrink-0">
+                  <Magnetic>
+                    <a
+                      href="/resume.pdf"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="btn-lime"
+                    >
+                      <span>Download resume</span>
+                      <span aria-hidden="true">↗</span>
+                    </a>
+                  </Magnetic>
                   <a
-                    href="/resume.pdf"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="btn-lime"
+                    href="#work"
+                    className="group inline-flex min-h-11 items-center gap-1.5 px-2 font-mono text-xs tracking-wider text-fg uppercase transition-colors hover:text-lime"
                   >
-                    <span>Download resume</span>
-                    <span aria-hidden="true">↗</span>
+                    <span className="link-underline">See the work</span>
+                    <span
+                      aria-hidden="true"
+                      className="transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                    >
+                      ↗
+                    </span>
                   </a>
-                </Magnetic>
-                <a
-                  href="#work"
-                  className="group inline-flex min-h-11 items-center gap-1.5 px-2 font-mono text-xs tracking-wider text-fg uppercase transition-colors hover:text-lime"
-                >
-                  <span className="link-underline">See the work</span>
-                  <span
-                    aria-hidden="true"
-                    className="transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-                  >
-                    ↗
-                  </span>
-                </a>
+                </div>
               </div>
             </div>
 
-            <div className="lg:col-span-5">
-              <div className="float-slow mx-auto w-full max-w-md lg:ml-auto">
-                <HeroPanel
-                  headline={profile.headline}
-                  categories={panelCategories}
-                  featured={panelFeatured}
-                />
-              </div>
-            </div>
-          </div>
-
-          <div className="relative z-10 mt-auto">
-            <div className="site-container">
-              <div className="relative h-px w-full bg-fg/15" aria-hidden="true">
-                <span className="rule-grow absolute top-0 left-0 h-0.5 bg-lime" />
-              </div>
-              <div className="flex flex-wrap items-center justify-between gap-x-8 gap-y-2 pt-4 font-mono text-xs text-fg-soft">
-                <p>{profile.location}</p>
-                <p>BS Computer Science, PLP</p>
-              </div>
-            </div>
+            {/* Social Strip + Live 365-Day GitHub Contribution Graph */}
+            <GithubActivity calendar={githubCalendar} contacts={contacts} />
           </div>
         </section>
 
