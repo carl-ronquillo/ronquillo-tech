@@ -92,69 +92,52 @@ export default async function HomePage() {
            ================================================================ */}
         <section
           id="top"
-          className="relative flex min-h-dvh flex-col justify-between gap-12 pt-28 pb-10 md:pt-32"
+          className="relative flex min-h-dvh flex-col justify-between gap-12 pt-28 pb-10 md:pt-36"
         >
-          <div className="site-container relative z-10 my-auto space-y-10">
-            {/* Centered Editorial Identity Header */}
-            <div className="flex flex-col items-center text-center">
-              {/* Architectural Framed Portrait with Neon-Lime Registration Ticks */}
-              <div className="group relative rounded-[1.6rem] border border-fg/15 bg-ink-950/75 p-1.5 shadow-[0_24px_60px_-20px_rgba(0,0,0,0.85),0_0_45px_-16px_rgba(198,255,61,0.35)] backdrop-blur-md transition-all duration-500 hover:border-lime/45 hover:shadow-[0_28px_64px_-20px_rgba(0,0,0,0.9),0_0_56px_-14px_rgba(198,255,61,0.5)]">
-                <span
-                  aria-hidden="true"
-                  className="pointer-events-none absolute -top-1.5 -left-1.5 h-3 w-3 border-t-2 border-l-2 border-lime/80 transition-transform duration-300 group-hover:-translate-x-0.5 group-hover:-translate-y-0.5"
-                />
-                <span
-                  aria-hidden="true"
-                  className="pointer-events-none absolute -top-1.5 -right-1.5 h-3 w-3 border-t-2 border-r-2 border-lime/80 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-                />
-                <span
-                  aria-hidden="true"
-                  className="pointer-events-none absolute -bottom-1.5 -left-1.5 h-3 w-3 border-b-2 border-l-2 border-lime/80 transition-transform duration-300 group-hover:-translate-x-0.5 group-hover:translate-y-0.5"
-                />
-                <span
-                  aria-hidden="true"
-                  className="pointer-events-none absolute -right-1.5 -bottom-1.5 h-3 w-3 border-r-2 border-b-2 border-lime/80 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:translate-y-0.5"
-                />
-
-                <div className="relative h-36 w-32 overflow-hidden rounded-[1.2rem] bg-ink-900 sm:h-40 sm:w-36">
-                  {profilePhotoUrl ? (
-                    <>
+          <div className="site-container relative z-10 my-auto space-y-12">
+            {/* Editorial Identity Header */}
+            <div className="space-y-8">
+              <div className="flex flex-col gap-6 sm:flex-row sm:items-center sm:gap-8">
+                <div className="story-ring h-24 w-24 shrink-0 rounded-full p-[3px] md:h-32 md:w-32">
+                  <div className="relative h-full w-full overflow-hidden rounded-full border-[3px] border-black bg-ink-800">
+                    {profilePhotoUrl ? (
                       <Image
                         src={profilePhotoUrl}
                         alt={profile.photo_alt ?? profile.full_name}
                         fill
-                        sizes="(max-width: 640px) 128px, 144px"
+                        sizes="(max-width: 768px) 96px, 128px"
                         priority
-                        className="object-cover object-top transition-transform duration-700 group-hover:scale-[1.04]"
+                        className="object-cover"
                       />
-                      <div
-                        aria-hidden="true"
-                        className="pointer-events-none absolute inset-0 bg-linear-to-t from-ink-950/60 via-transparent to-transparent ring-1 ring-inset ring-fg/10"
-                      />
-                    </>
-                  ) : (
-                    <span
-                      role="img"
-                      aria-label="Carl Ronquillo monogram"
-                      className="grid h-full w-full place-items-center"
-                    >
-                      <Logo size={56} />
-                    </span>
-                  )}
+                    ) : (
+                      <span
+                        role="img"
+                        aria-label="Carl Ronquillo monogram"
+                        className="grid h-full w-full place-items-center"
+                      >
+                        <Logo size={56} />
+                      </span>
+                    )}
+                  </div>
+                </div>
+
+                <div>
+                  <h1 className="font-display text-[clamp(3.25rem,8.8vw,7.5rem)] leading-[0.94] font-normal tracking-[0.01em] text-[#fff6ed]">
+                    Carl <span className="em">Ronquillo</span>
+                  </h1>
                 </div>
               </div>
 
-              <h1 className="mt-7 font-display text-[clamp(3.15rem,8.5vw,7.25rem)] leading-[0.94] font-normal tracking-[0.01em] text-[#fff6ed]">
-                Carl <span className="em">Ronquillo</span>
-              </h1>
-
-              <p className="mt-5 font-mono text-xs tracking-[0.22em] text-lime uppercase sm:text-sm">
-                {profile.headline}
-              </p>
-
-              <p className="mt-4 max-w-2xl text-sm leading-relaxed font-light text-fg-soft sm:text-base">
-                {profile.bio}
-              </p>
+              <div className="border-t border-fg/12 pt-8">
+                <div className="max-w-2xl">
+                  <p className="text-xl leading-snug font-light text-fg-soft sm:text-2xl">
+                    {profile.headline}
+                  </p>
+                  <p className="mt-3 text-sm leading-relaxed font-light text-[#d1d5db] sm:text-base">
+                    {profile.bio}
+                  </p>
+                </div>
+              </div>
             </div>
 
             {/* Social Strip + Live 365-Day GitHub Contribution Graph */}
