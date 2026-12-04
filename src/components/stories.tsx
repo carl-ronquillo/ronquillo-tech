@@ -157,7 +157,7 @@ export function Stories({ items }: { items: StoryItem[] }) {
     <>
       <ul
         aria-label="Project stories"
-        className="-mx-4 flex gap-4 overflow-x-auto px-4 pb-2 [scrollbar-width:none] sm:mx-0 sm:px-0 [&::-webkit-scrollbar]:hidden"
+        className="flex gap-6 overflow-x-auto px-2 pt-3 pb-4 [scrollbar-width:none] sm:gap-7 [&::-webkit-scrollbar]:hidden"
       >
         {items.map((it, i) => (
           <li key={it.id} className="shrink-0">
@@ -165,9 +165,9 @@ export function Stories({ items }: { items: StoryItem[] }) {
               type="button"
               onClick={(e) => openAt(i, e.currentTarget)}
               aria-label={`Open story: ${it.title}`}
-              className="story-bubble flex w-22 flex-col items-center gap-2 text-center"
+              className="story-bubble flex w-24 flex-col items-center gap-2.5 text-center"
             >
-              <span className="relative block h-[4.75rem] w-[4.75rem]">
+              <span className="relative block h-20 w-20 shrink-0">
                 <span
                   aria-hidden="true"
                   className={`story-bubble-ring absolute inset-0 rounded-full transition-opacity ${
@@ -180,7 +180,7 @@ export function Stories({ items }: { items: StoryItem[] }) {
                       src={it.coverUrl}
                       alt=""
                       fill
-                      sizes="76px"
+                      sizes="80px"
                       className="object-cover"
                     />
                   ) : (
@@ -188,7 +188,7 @@ export function Stories({ items }: { items: StoryItem[] }) {
                   )}
                 </span>
               </span>
-              <span className="line-clamp-2 w-full font-mono text-[11px] leading-tight text-fg-soft">
+              <span className="line-clamp-2 w-full font-mono text-[11px] leading-snug text-fg-soft">
                 {it.shortTitle}
               </span>
             </button>

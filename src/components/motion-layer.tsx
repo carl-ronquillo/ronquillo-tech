@@ -1,7 +1,9 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import Link from "next/link";
+import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
+import { Logo } from "@/components/logo";
 
 const VERTEX_SRC = `
 attribute vec2 position;
@@ -16,35 +18,37 @@ uniform vec2  uMouse;
 uniform float uScroll;
 
 void main() {
-    vec2 uv = (gl_FragCoord.xy - 0.5 * uResolution.xy) / uResolution.y;
-    float aspect = uResolution.x / uResolution.y;
+    // Zoomed-out coordinate space so multiple sweeping liquid wave folds fill the viewport
+    vec2 uv = ((gl_FragCoord.xy - 0.5 * uResolution.xy) / max(uResolution.y, 1.0)) * 2.15;
+    float aspect = uResolution.x / max(uResolution.y, 1.0);
 
-    float time = uTime * 0.08;          // extremely slow, calm breathing speed
-    float scroll = uScroll;             // 0..1: drives SHAPE only, never color
+    // Smooth, visibly flowing motion even while stationary (0 when reduced-motion is set)
+    float time = uTime * 0.34;
+    float scroll = uScroll;
 
-    // --- 1. Constant wave parameters (stable on scroll) ---
-    float angle1 = 0.6;
-    float angle2 = -0.7;
-    float angle3 = 1.2;
+    // --- 1. Constant wave parameters ---
+    float angle1 = 0.58;
+    float angle2 = -0.68;
+    float angle3 = 1.18;
 
-    float freq1 = 2.4;
-    float freq2 = 3.2;
-    float freq3 = 4.0;
+    float freq1 = 2.6;
+    float freq2 = 3.5;
+    float freq3 = 4.4;
 
-    // --- 2. Coordinate distortion: smooth rounded arcs, scroll-driven deformation ---
+    // --- 2. Liquid coordinate distortion: continuous flowing arcs + scroll deformation ---
     vec2 warpedUv = uv;
-    float scrollDeform = scroll * 5.0;  // 5 radians of sweeping deformation
+    float scrollDeform = scroll * 4.6;
 
-    warpedUv.x += sin(uv.y * 2.5 + time * 0.2 + scrollDeform) * 0.35;
-    warpedUv.y += cos(uv.x * 2.5 - time * 0.15 - scrollDeform * 0.8) * 0.35;
+    warpedUv.x += sin(uv.y * 1.9 + time * 0.72 + scrollDeform) * 0.44;
+    warpedUv.y += cos(uv.x * 1.9 - time * 0.58 - scrollDeform * 0.8) * 0.44;
 
-    // secondary curve: topographical intersections
-    warpedUv.x += sin(uv.y * 1.2 - time * 0.1 - scrollDeform * 1.5) * 0.25;
-    warpedUv.y += cos(uv.x * 1.2 + time * 0.18 + scrollDeform * 1.2) * 0.25;
+    // secondary topographical intersections
+    warpedUv.x += sin(uv.y * 1.15 - time * 0.48 - scrollDeform * 1.35) * 0.30;
+    warpedUv.y += cos(uv.x * 1.15 + time * 0.64 + scrollDeform * 1.1) * 0.30;
 
-    // tiny scroll parallax + mouse shift
-    vec2 scrollDrift = vec2(scroll * 0.04, -scroll * 0.02);
-    vec2 mouseShift  = vec2(uMouse.x * aspect * 0.05, uMouse.y * 0.05);
+    // gentle scroll parallax + mouse lean
+    vec2 scrollDrift = vec2(scroll * 0.08, -scroll * 0.05);
+    vec2 mouseShift  = vec2(uMouse.x * aspect * 0.08, uMouse.y * 0.08);
     warpedUv += scrollDrift + mouseShift;
 
     // --- 3. Layered wave computations ---
@@ -52,75 +56,93 @@ void main() {
     vec2 dir2 = vec2(cos(angle2), sin(angle2));
     vec2 dir3 = vec2(cos(angle3), sin(angle3));
 
-    float w1 = sin(dot(warpedUv, dir1) * freq1 + time * 1.0);
-    float w2 = cos(dot(warpedUv, dir2) * freq2 - time * 1.4 + w1 * 0.4);
-    float w3 = sin(dot(warpedUv, dir3) * freq3 + time * 1.8 + w2 * 0.5);
+    float w1 = sin(dot(warpedUv, dir1) * freq1 - time * 1.15);
+    float w2 = cos(dot(warpedUv, dir2) * freq2 + time * 1.45 + w1 * 0.5);
+    float w3 = sin(dot(warpedUv, dir3) * freq3 - time * 1.75 + w2 * 0.55);
 
-    // seamless wave scalar field in [-1, 1]
     float waveField = w1 * 0.50 + w2 * 0.35 + w3 * 0.15;
 
-    // --- 4. Crisp metallic lustre ---
-    float wideSheen     = pow(max(0.0, 1.0 - abs(waveField - 0.1)), 2.5);
-    float crispSpecular = pow(max(0.0, 1.0 - abs(waveField - 0.15)), 8.0);
-    float crest = wideSheen * 0.5 + crispSpecular * 0.9;
+    // --- 4. Crisp liquid metallic sheen ---
+    float wideSheen     = pow(max(0.0, 1.0 - abs(waveField - 0.08)), 2.8);
+    float crispSpecular = pow(max(0.0, 1.0 - abs(waveField - 0.14)), 9.0);
+    float ridgeSecondary = pow(max(0.0, 1.0 - abs(waveField + 0.52)), 6.0) * 0.45;
+    float crest = wideSheen * 0.45 + crispSpecular * 0.85 + ridgeSecondary;
 
-    // --- 5. FIXED neon-green palette (no scroll-based color mixing) ---
-    vec3 colShadow = vec3(0.0004, 0.0010, 0.0004);   // near-black green
-    vec3 colWave2  = vec3(0.010, 0.045, 0.008);      // deep green body
-    vec3 colWave1  = vec3(0.030, 0.100, 0.015);      // rich green fold
-    vec3 colCrest  = vec3(0.30, 0.90, 0.10);         // neon green sheen
+    // --- 5. Site-matched palette: #050805 ink + #2f6b12 forest + #c6ff3d neon lime ---
+    vec3 colShadow = vec3(0.014, 0.022, 0.012);     // #040603 near-black
+    vec3 colWave2  = vec3(0.042, 0.074, 0.016);     // deep olive-green body
+    vec3 colWave1  = vec3(0.115, 0.188, 0.028);     // rich chartreuse fold
+    vec3 colCrest  = vec3(0.776, 1.000, 0.239);     // exact #c6ff3d neon lime
 
     // --- 6. Final composition ---
     vec3 color = colShadow;
-    color = mix(color, colWave2, smoothstep(-0.6, 0.2, waveField));
-    color = mix(color, colWave1, smoothstep(0.0, 0.8, waveField));
-    color += colCrest * crest * 1.4;
+    color = mix(color, colWave2, smoothstep(-0.65, 0.18, waveField));
+    color = mix(color, colWave1, smoothstep(-0.05, 0.78, waveField));
+    color += colCrest * crest * 0.68;
 
-    // gentle vignette
-    float vignette = 1.0 - dot(uv, uv) * 0.12;
-    color *= vignette;
+    // Soft vignette toward edges so foreground text remains sharp
+    vec2 screenUv = (gl_FragCoord.xy - 0.5 * uResolution.xy) / max(uResolution.y, 1.0);
+    float vignette = 1.0 - dot(screenUv, screenUv) * 0.24;
+    color *= clamp(vignette, 0.45, 1.0);
 
     gl_FragColor = vec4(color, 1.0);
 }
 `;
 
-function SplitTitle({ lines }: { lines: string[] }) {
-  let delayCounter = 0;
-
-  return (
-    <h2 className="slide-title">
-      {lines.map((line, lineIdx) => (
-        <span key={lineIdx}>
-          {Array.from(line).map((ch, charIdx) => {
-            if (ch === " ") {
-              return " ";
-            }
-            const delay = delayCounter * 0.035;
-            delayCounter += 1;
-            return (
-              <span
-                key={`${lineIdx}-${charIdx}`}
-                className="char"
-                style={{ transitionDelay: `${delay}s` }}
-              >
-                {ch}
-              </span>
-            );
-          })}
-          {lineIdx < lines.length - 1 ? <br /> : null}
-        </span>
-      ))}
-    </h2>
-  );
+interface MotionLayerProps {
+  showExperience: boolean;
+  showCertificates: boolean;
+  email: string;
+  githubUrl: string;
+  linkedinUrl: string;
 }
 
-export function MotionLayer({ slideImageUrl }: { slideImageUrl: string | null }) {
+export function MotionLayer({
+  showExperience,
+  showCertificates,
+  email,
+  githubUrl,
+  linkedinUrl,
+}: MotionLayerProps) {
   const pathname = usePathname();
-  const showSlides = pathname === "/";
+  const isHome = pathname === "/";
 
+  const [menuOpen, setMenuOpen] = useState(false);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const cursorInnerRef = useRef<HTMLDivElement>(null);
   const cursorOuterRef = useRef<HTMLDivElement>(null);
+
+  const navItems = [
+    { label: "Work", href: isHome ? "#work" : "/#work" },
+    { label: "About", href: isHome ? "#about" : "/#about" },
+    { label: "Stack", href: isHome ? "#stack" : "/#stack" },
+    ...(showExperience
+      ? [{ label: "Experience", href: isHome ? "#experience" : "/#experience" }]
+      : []),
+    ...(showCertificates
+      ? [
+          {
+            label: "Certificates",
+            href: isHome ? "#certificates" : "/#certificates",
+          },
+        ]
+      : []),
+  ];
+
+  // Lock body scroll & close mobile drawer on Escape
+  useEffect(() => {
+    if (!menuOpen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setMenuOpen(false);
+    };
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [menuOpen]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -191,7 +213,6 @@ export function MotionLayer({ slideImageUrl }: { slideImageUrl: string | null })
     onWindowResize();
     window.addEventListener("resize", onWindowResize);
 
-    // State
     let currentScroll = 0;
     let mouseX = 0;
     let mouseY = 0;
@@ -216,29 +237,15 @@ export function MotionLayer({ slideImageUrl }: { slideImageUrl: string | null })
       }
       targetMouseX = (event.clientX / window.innerWidth) * 2 - 1;
       targetMouseY = (event.clientY / window.innerHeight) * 2 - 1;
+
+      const outer = cursorOuterRef.current;
+      if (outer) {
+        const target = event.target as HTMLElement | null;
+        const interactive = Boolean(target?.closest("a, button, input, textarea, select"));
+        outer.dataset.hover = interactive ? "true" : "false";
+      }
     };
     window.addEventListener("mousemove", onMouseMove);
-
-    // Nav click -> smooth scroll-to (wires any .nav-link added by user)
-    const targetScrolls = [0.0, 0.34, 0.62, 0.94];
-    const navLinks = Array.from(
-      document.querySelectorAll<HTMLAnchorElement>(".header-nav .nav-link")
-    );
-    const navHandlers: Array<{ el: HTMLAnchorElement; fn: (e: MouseEvent) => void }> = [];
-    navLinks.forEach((link, index) => {
-      const fn = (e: MouseEvent) => {
-        const href = link.getAttribute("href");
-        if (!href || href === "#") {
-          e.preventDefault();
-          const maxScroll =
-            document.documentElement.scrollHeight - window.innerHeight;
-          const frac = targetScrolls[index] ?? 0;
-          window.scrollTo({ top: maxScroll * frac, behavior: "smooth" });
-        }
-      };
-      link.addEventListener("click", fn);
-      navHandlers.push({ el: link, fn });
-    });
 
     const updateGridDots = (scroll: number) => {
       const dots = document.querySelectorAll<HTMLElement>(".grid-dot");
@@ -252,10 +259,7 @@ export function MotionLayer({ slideImageUrl }: { slideImageUrl: string | null })
       });
     };
 
-    const isActive = (val: number, start: number, end: number) =>
-      val >= start && val <= end;
-
-    const updateSlides = (scroll: number) => {
+    const updateDashes = (scroll: number) => {
       for (let i = 1; i <= 4; i++) {
         const fill = document.getElementById(`dash-fill-${i}`);
         if (fill) {
@@ -266,25 +270,16 @@ export function MotionLayer({ slideImageUrl }: { slideImageUrl: string | null })
           fill.style.height = `${progress * 100}%`;
         }
       }
-
-      const slide1 = document.getElementById("slide-1");
-      const slide2 = document.getElementById("slide-2");
-      const slide3 = document.getElementById("slide-3");
-      const slide4 = document.getElementById("slide-4");
-
-      if (slide1) slide1.classList.toggle("active", isActive(scroll, -0.1, 0.12));
-      if (slide2) {
-        const active2 = isActive(scroll, 0.28, 0.4);
-        slide2.classList.toggle("active", active2);
-        const slide2Img = document.getElementById("slide-2-img");
-        if (slide2Img) slide2Img.classList.toggle("active", active2);
-      }
-      if (slide3) slide3.classList.toggle("active", isActive(scroll, 0.56, 0.68));
-      if (slide4) slide4.classList.toggle("active", isActive(scroll, 0.84, 1.05));
     };
 
     let rafId = 0;
+    let tabVisible = !document.hidden;
+
     const animate = (now: number) => {
+      if (!tabVisible) {
+        rafId = 0;
+        return;
+      }
       rafId = requestAnimationFrame(animate);
 
       const maxScroll =
@@ -295,14 +290,10 @@ export function MotionLayer({ slideImageUrl }: { slideImageUrl: string | null })
           : document.documentElement.scrollTop;
       const targetScroll = maxScroll > 0 ? scrollTop / maxScroll : 0;
 
-      // Smooth physical lerp (inertia)
-      currentScroll += (targetScroll - currentScroll) * 0.025;
+      currentScroll += (targetScroll - currentScroll) * 0.04;
+      mouseX += (targetMouseX - mouseX) * 0.06;
+      mouseY += (targetMouseY - mouseY) * 0.06;
 
-      // Smooth mouse lerp
-      mouseX += (targetMouseX - mouseX) * 0.05;
-      mouseY += (targetMouseY - mouseY) * 0.05;
-
-      // Outer cursor ring lerps toward inner
       outerCursorX += (cursorX - outerCursorX) * 0.2;
       outerCursorY += (cursorY - outerCursorY) * 0.2;
       const outer = cursorOuterRef.current;
@@ -311,7 +302,6 @@ export function MotionLayer({ slideImageUrl }: { slideImageUrl: string | null })
         outer.style.top = `${outerCursorY}px`;
       }
 
-      // Background shader uniforms
       if (gl && program) {
         const t = reducedMotion ? 0 : (now - startTime) / 1000;
         gl.uniform1f(shaderUniforms.time, t);
@@ -320,9 +310,17 @@ export function MotionLayer({ slideImageUrl }: { slideImageUrl: string | null })
         gl.drawArrays(gl.TRIANGLES, 0, 3);
       }
 
-      updateSlides(currentScroll);
+      updateDashes(currentScroll);
       updateGridDots(currentScroll);
     };
+
+    const onVisibility = () => {
+      tabVisible = !document.hidden;
+      if (tabVisible && !rafId) {
+        rafId = requestAnimationFrame(animate);
+      }
+    };
+    document.addEventListener("visibilitychange", onVisibility);
 
     rafId = requestAnimationFrame(animate);
 
@@ -330,87 +328,155 @@ export function MotionLayer({ slideImageUrl }: { slideImageUrl: string | null })
       cancelAnimationFrame(rafId);
       window.removeEventListener("resize", onWindowResize);
       window.removeEventListener("mousemove", onMouseMove);
-      for (const { el, fn } of navHandlers) {
-        el.removeEventListener("click", fn);
-      }
+      document.removeEventListener("visibilitychange", onVisibility);
       if (gl) {
         if (buffer) gl.deleteBuffer(buffer);
         if (program) gl.deleteProgram(program);
       }
     };
-  }, [showSlides]);
+  }, []);
 
   return (
     <>
+      {/* Custom Double-Ring Cursor */}
       <div ref={cursorInnerRef} className="cursor-inner" aria-hidden="true" />
       <div ref={cursorOuterRef} className="cursor-outer" aria-hidden="true" />
 
-      <div className="cinematic-container">
-        {/* HEADER SHELL (empty styled shell with three zones for you to fill in) */}
-        <div className="main-header">
-          <div className="brand">{/* PLACEHOLDER: my name / logo */}</div>
-
-          <nav className="header-nav" aria-label="Primary navigation">
-            {/* PLACEHOLDER: nav links. Pattern to repeat, with a dot between each link:
-            <a href="#" className="nav-link">Link</a>
-            <span className="nav-dot"></span>
-            <a href="#" className="nav-link">Link</a>
-            */}
-          </nav>
-
-          <div className="header-actions">
-            {/* PLACEHOLDER: one pill button. Pattern:
-            <a href="#" className="contact-btn">Label <span className="btn-circle"></span></a>
-            */}
-          </div>
+      {/* Fixed Header Bar (clean frosted bar aligned to 70px grid divider, zero content overlap) */}
+      <header className="main-header">
+        <div className="brand">
+          <Link
+            href={isHome ? "#top" : "/"}
+            aria-label="Carl Ronquillo, home"
+            className="inline-grid h-10 w-10 place-items-center rounded-full border border-fg/15 bg-black/50 transition-colors hover:border-lime/60"
+          >
+            <Logo size={24} />
+          </Link>
         </div>
 
-        {/* SLIDES (rendered on the home route, activated at scroll milestones) */}
-        {showSlides && (
-          <>
-            <div className="slide" id="slide-1">
-              <SplitTitle lines={["Title One", "Second Line"]} />
-              <div className="desc-row">
-                <p className="slide-desc col-1">
-                  {/* PLACEHOLDER description, column 1 */}
-                </p>
-                <p className="slide-desc col-2">
-                  {/* PLACEHOLDER description, column 2 */}
-                </p>
+        <nav className="header-nav hidden md:flex" aria-label="Primary navigation">
+          {navItems.map((item, idx) => (
+            <span key={item.label} className="inline-flex items-center gap-6">
+              {idx > 0 && <span className="nav-dot" aria-hidden="true" />}
+              <Link href={item.href} className="nav-link">
+                {item.label}
+              </Link>
+            </span>
+          ))}
+        </nav>
+
+        <div className="header-actions flex items-center gap-3">
+          <a
+            href="/resume.pdf"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="nav-link hidden lg:inline-flex"
+          >
+            Resume ↗
+          </a>
+          <Link
+            href={isHome ? "#contact" : "/#contact"}
+            className="contact-btn hidden md:inline-flex"
+          >
+            <span>Contact</span>
+            <span className="btn-circle" aria-hidden="true" />
+          </Link>
+          <button
+            type="button"
+            onClick={() => setMenuOpen(true)}
+            aria-expanded={menuOpen}
+            aria-label="Open menu"
+            className="contact-btn md:hidden"
+          >
+            <span>Menu</span>
+            <span className="btn-circle" aria-hidden="true" />
+          </button>
+        </div>
+      </header>
+
+      {/* Mobile Full-Screen Navigation Drawer */}
+      {menuOpen && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Mobile navigation"
+          className="fixed inset-0 z-50 flex flex-col justify-between bg-ink-950/95 px-6 pt-5 pb-8 backdrop-blur-xl md:hidden"
+        >
+          <div className="flex items-center justify-between">
+            <Logo size={28} />
+            <button
+              type="button"
+              onClick={() => setMenuOpen(false)}
+              className="contact-btn"
+            >
+              <span>Close</span>
+              <span className="btn-circle" aria-hidden="true" />
+            </button>
+          </div>
+
+          <ul className="my-auto flex flex-col">
+            {[
+              ...navItems,
+              { label: "Contact", href: isHome ? "#contact" : "/#contact" },
+            ].map((item, idx) => (
+              <li key={item.label}>
+                <Link
+                  href={item.href}
+                  onClick={() => setMenuOpen(false)}
+                  className="flex min-h-16 items-center justify-between border-b border-fg/10 py-3 font-display text-4xl text-fg transition-colors hover:text-lime"
+                >
+                  <span>{item.label}</span>
+                  <span className="font-mono text-xs text-mute">
+                    {String(idx + 1).padStart(2, "0")}
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+
+          <div className="flex flex-col gap-4 border-t border-fg/10 pt-5">
+            <a
+              href="/resume.pdf"
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={() => setMenuOpen(false)}
+              className="btn-lime"
+            >
+              <span>Download resume</span>
+              <span aria-hidden="true">↗</span>
+            </a>
+            <div className="flex flex-wrap items-center justify-between gap-3 font-mono text-xs text-mute">
+              <a
+                href={`mailto:${email}`}
+                onClick={() => setMenuOpen(false)}
+                className="inline-flex min-h-11 items-center hover:text-fg"
+              >
+                {email}
+              </a>
+              <div className="flex items-center gap-4">
+                <a
+                  href={githubUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex min-h-11 items-center hover:text-fg"
+                >
+                  GitHub ↗
+                </a>
+                <a
+                  href={linkedinUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex min-h-11 items-center hover:text-fg"
+                >
+                  LinkedIn ↗
+                </a>
               </div>
             </div>
-
-            <div className="slide" id="slide-2">
-              <SplitTitle lines={["Title Two", "Second Line"]} />
-              <p className="slide-desc">{/* PLACEHOLDER description */}</p>
-            </div>
-
-            <div className="slide" id="slide-3">
-              <SplitTitle lines={["Title Three"]} />
-              <p className="slide-desc">{/* PLACEHOLDER description */}</p>
-            </div>
-
-            <div className="slide" id="slide-4">
-              <SplitTitle lines={["Title Four", "Second Line"]} />
-              <p className="slide-desc">{/* PLACEHOLDER description */}</p>
-            </div>
-          </>
-        )}
-      </div>
-
-      {/* IMAGE MASK (sibling placed right after .cinematic-container) */}
-      {showSlides && (
-        <div className="slide-image-mask" id="slide-2-img">
-          {slideImageUrl ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={slideImageUrl} alt="" />
-          ) : null}
-          {/* PLACEHOLDER: one of my own images */}
+          </div>
         </div>
       )}
 
-      {/* GRID OVERLAY (horizontal divider + 5 vertical lines + drifting dots + 4-dash progress) */}
-      <div className="grid-horizontal-line" aria-hidden="true" />
+      {/* Subtle 5-Line Grid Overlay (sits behind page cards at z-index: 1 so it never overlaps text) */}
       <div className="grid-lines" aria-hidden="true">
         <div className="grid-line">
           <div className="grid-dot top" />
@@ -448,7 +514,7 @@ export function MotionLayer({ slideImageUrl }: { slideImageUrl: string | null })
         </div>
       </div>
 
-      {/* LIQUID-WAVE BACKGROUND CANVAS */}
+      {/* Liquid-Wave Neon-Lime WebGL Background Canvas */}
       <canvas ref={canvasRef} id="bg-waves" aria-hidden="true" />
     </>
   );

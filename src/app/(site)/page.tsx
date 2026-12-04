@@ -109,9 +109,9 @@ export default async function HomePage() {
            ================================================================ */}
         <section
           id="top"
-          className="relative flex min-h-dvh items-center overflow-hidden pt-28 pb-32 md:pt-32"
+          className="relative flex min-h-dvh flex-col justify-between gap-12 pt-28 pb-10 md:pt-32"
         >
-          <div className="site-container relative z-10 grid w-full items-center gap-14 lg:grid-cols-12">
+          <div className="site-container relative z-10 my-auto grid w-full items-center gap-12 lg:grid-cols-12">
             <div className="lg:col-span-7">
               <div className="flex items-center gap-5">
                 <div className="story-ring h-24 w-24 shrink-0 rounded-full p-[3px] md:h-[8.5rem] md:w-[8.5rem]">
@@ -188,7 +188,7 @@ export default async function HomePage() {
             </div>
           </div>
 
-          <div className="absolute inset-x-0 bottom-0 z-10 pb-8">
+          <div className="relative z-10 mt-auto">
             <div className="site-container">
               <div className="relative h-px w-full bg-fg/15" aria-hidden="true">
                 <span className="rule-grow absolute top-0 left-0 h-0.5 bg-lime" />

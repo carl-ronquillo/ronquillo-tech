@@ -87,9 +87,9 @@ export function Showcase({ headline }: { headline: string }) {
                 >
                   <defs>
                     <linearGradient id="sc-grad" x1="0" y1="0" x2="1" y2="1">
-                      <stop offset="0" stopColor="#2a8f9c" />
+                      <stop offset="0" stopColor="#143308" />
                       <stop offset="0.35" stopColor="#2f6b12" />
-                      <stop offset="0.65" stopColor="#c6ff3d" />
+                      <stop offset="0.68" stopColor="#c6ff3d" />
                       <stop offset="1" stopColor="#d9ff6b" />
                     </linearGradient>
                     <path
