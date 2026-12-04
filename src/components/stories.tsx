@@ -174,7 +174,7 @@ export function Stories({ items }: { items: StoryItem[] }) {
                     seen.has(it.id) ? "opacity-35" : ""
                   }`}
                 />
-                <span className="absolute inset-[3px] flex items-center justify-center overflow-hidden rounded-full border-[3px] border-cream-50 bg-navy-900 font-mono text-xs text-cream-50">
+                <span className="absolute inset-[3px] flex items-center justify-center overflow-hidden rounded-full border-[3px] border-ink-950 bg-ink-900 font-mono text-xs text-fg">
                   {it.coverUrl ? (
                     <Image
                       src={it.coverUrl}
@@ -188,7 +188,7 @@ export function Stories({ items }: { items: StoryItem[] }) {
                   )}
                 </span>
               </span>
-              <span className="line-clamp-2 w-full font-mono text-[11px] leading-tight text-navy-900">
+              <span className="line-clamp-2 w-full font-mono text-[11px] leading-tight text-fg-soft">
                 {it.shortTitle}
               </span>
             </button>
@@ -202,7 +202,7 @@ export function Stories({ items }: { items: StoryItem[] }) {
           role="dialog"
           aria-modal="true"
           aria-label={`Project story ${index + 1} of ${count}: ${item.title}`}
-          className="fixed inset-0 z-80 flex items-center justify-center bg-navy-950/90 backdrop-blur-sm"
+          className="fixed inset-0 z-80 flex items-center justify-center bg-ink-950/90 backdrop-blur-sm"
         >
           <button
             type="button"
@@ -212,7 +212,7 @@ export function Stories({ items }: { items: StoryItem[] }) {
             className="absolute inset-0 cursor-default"
           />
 
-          <div className="relative flex h-dvh w-full max-w-md flex-col overflow-hidden bg-navy-900 sm:h-[min(46rem,94dvh)] sm:rounded-4xl sm:border sm:border-cream-50/15">
+          <div className="relative flex h-dvh w-full max-w-md flex-col overflow-hidden bg-glass sm:h-[min(46rem,94dvh)] sm:rounded-4xl sm:border sm:border-fg/15">
             {item.coverUrl ? (
               <Image
                 src={item.coverUrl}
@@ -222,19 +222,19 @@ export function Stories({ items }: { items: StoryItem[] }) {
                 className="object-cover"
               />
             ) : (
-              <div className="hero-fluted-fallback absolute inset-0" />
+              <div className="cover-fallback absolute inset-0" />
             )}
-            <div className="absolute inset-0 bg-linear-to-b from-navy-950/75 via-navy-950/25 to-navy-950/95" />
+            <div className="absolute inset-0 bg-linear-to-b from-ink-950/75 via-ink-950/25 to-ink-950/95" />
 
             {/* Progress segments */}
             <div className="relative z-20 flex gap-1.5 px-4 pt-[max(1rem,env(safe-area-inset-top))]">
               {items.map((it, i) => (
                 <div
                   key={it.id}
-                  className="h-[3px] flex-1 overflow-hidden rounded-full bg-cream-50/25"
+                  className="h-[3px] flex-1 overflow-hidden rounded-full bg-fg/25"
                 >
                   <div
-                    className="h-full origin-left rounded-full bg-cream-50"
+                    className="h-full origin-left rounded-full bg-fg"
                     style={{
                       transform: `scaleX(${
                         i < index ? 1 : i === index ? progress : 0
@@ -250,10 +250,10 @@ export function Stories({ items }: { items: StoryItem[] }) {
               <div className="flex items-center gap-2.5">
                 <Logo size={36} />
                 <div className="leading-tight">
-                  <p className="font-mono text-xs tracking-[0.14em] text-cream-50 uppercase">
+                  <p className="font-mono text-xs tracking-[0.14em] text-fg uppercase">
                     {item.code}
                   </p>
-                  <p className="font-mono text-[11px] text-cream-100/75">
+                  <p className="font-mono text-[11px] text-fg-soft/75">
                     {item.duration}
                   </p>
                 </div>
@@ -263,7 +263,7 @@ export function Stories({ items }: { items: StoryItem[] }) {
                 type="button"
                 onClick={close}
                 aria-label="Close story"
-                className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-cream-50/25 bg-navy-950/50 font-mono text-sm text-cream-50 transition-colors hover:bg-navy-800"
+                className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-fg/25 bg-ink-950/50 font-mono text-sm text-fg transition-colors hover:bg-glass-strong"
               >
                 <span aria-hidden="true">✕</span>
               </button>
@@ -296,13 +296,13 @@ export function Stories({ items }: { items: StoryItem[] }) {
               key={item.id}
               className="story-slide pointer-events-none relative z-20 mt-auto flex flex-col gap-4 px-5 pb-[max(1.5rem,env(safe-area-inset-bottom))]"
             >
-              <h3 className="font-display text-2xl leading-tight font-light tracking-[-0.02em] text-cream-50">
+              <h3 className="font-display text-2xl leading-tight font-light tracking-[-0.02em] text-fg">
                 {item.title}
               </h3>
-              <p className="text-sm leading-relaxed text-cream-100">
+              <p className="text-sm leading-relaxed text-fg-soft">
                 {item.summary}
               </p>
-              <p className="font-mono text-xs text-cream-100/80">
+              <p className="font-mono text-xs text-fg-soft/80">
                 Role: {item.role}
               </p>
               {item.tech.length > 0 && (
@@ -310,7 +310,7 @@ export function Stories({ items }: { items: StoryItem[] }) {
                   {item.tech.map((t) => (
                     <li
                       key={t}
-                      className="rounded-full border border-cream-50/25 bg-navy-950/60 px-2.5 py-1 font-mono text-[11px] text-cream-50"
+                      className="rounded-full border border-fg/25 bg-ink-950/60 px-2.5 py-1 font-mono text-[11px] text-fg"
                     >
                       {t}
                     </li>
@@ -320,12 +320,12 @@ export function Stories({ items }: { items: StoryItem[] }) {
               <Link
                 href={`/projects/${item.slug}`}
                 onClick={close}
-                className="pointer-events-auto relative z-30 mt-1 inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-cream-50 px-6 font-mono text-xs font-medium tracking-wider text-navy-950 uppercase transition-transform hover:-translate-y-0.5"
+                className="btn-lime pointer-events-auto relative z-30 mt-1"
               >
                 <span>View case study</span>
                 <span aria-hidden="true">↗</span>
               </Link>
-              <p className="text-center font-mono text-[10px] tracking-wider text-cream-100/60 uppercase">
+              <p className="text-center font-mono text-[10px] tracking-wider text-fg-soft/60 uppercase">
                 Tap sides to browse. Hold to pause.
               </p>
             </div>

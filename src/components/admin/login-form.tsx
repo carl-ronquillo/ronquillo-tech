@@ -11,28 +11,28 @@ export function LoginForm({ isConfigured }: { isConfigured: boolean }) {
   >(loginAction, null);
 
   return (
-    <div className="w-full max-w-md rounded-3xl border border-cream-50/15 bg-navy-900 p-6 sm:p-8">
-      <div className="flex items-center justify-between font-mono text-xs tracking-[0.16em] text-haze uppercase">
+    <div className="w-full max-w-md rounded-3xl border border-fg/15 bg-ink-900 p-6 sm:p-8">
+      <div className="flex items-center justify-between font-mono text-xs tracking-[0.16em] text-mute uppercase">
         <span>Admin Access</span>
-        <span className="h-1.5 w-1.5 rounded-full bg-amber" aria-hidden="true" />
+        <span className="h-1.5 w-1.5 rounded-full bg-lime" aria-hidden="true" />
       </div>
 
-      <h1 className="mt-3 font-display text-2xl font-light text-cream-50">
+      <h1 className="mt-3 font-display text-2xl font-light text-fg">
         Sign in
       </h1>
-      <p className="mt-1.5 text-sm text-haze">
-        Private content management for Ronquillo Tech.
+      <p className="mt-1.5 text-sm text-mute">
+        Private content management for Carl Ronquillo&apos;s portfolio.
       </p>
 
       {!isConfigured && (
         <div
           role="alert"
-          className="mt-5 rounded-2xl border border-amber/40 bg-navy-800 p-4 text-xs leading-relaxed text-cream-100"
+          className="mt-5 rounded-2xl border border-lime/40 bg-ink-800 p-4 text-xs leading-relaxed text-fg-soft"
         >
           Supabase environment variables are not configured yet. Set{" "}
-          <code className="font-mono text-amber">NEXT_PUBLIC_SUPABASE_URL</code>{" "}
+          <code className="font-mono text-lime">NEXT_PUBLIC_SUPABASE_URL</code>{" "}
           and{" "}
-          <code className="font-mono text-amber">
+          <code className="font-mono text-lime">
             NEXT_PUBLIC_SUPABASE_ANON_KEY
           </code>{" "}
           in <code className="font-mono">.env.local</code>.
@@ -52,7 +52,7 @@ export function LoginForm({ isConfigured }: { isConfigured: boolean }) {
         <div>
           <label
             htmlFor="email"
-            className="block font-mono text-xs tracking-wider text-cream-100 uppercase"
+            className="block font-mono text-xs tracking-wider text-fg-soft uppercase"
           >
             Email
           </label>
@@ -62,7 +62,7 @@ export function LoginForm({ isConfigured }: { isConfigured: boolean }) {
             type="email"
             autoComplete="email"
             required
-            className="mt-2 min-h-11 w-full rounded-xl border border-cream-50/20 bg-navy-950 px-3.5 text-sm text-cream-50 placeholder:text-haze/60"
+            className="mt-2 min-h-11 w-full rounded-xl border border-fg/20 bg-ink-950 px-3.5 text-sm text-fg placeholder:text-mute/60"
             placeholder="carl@example.com"
           />
         </div>
@@ -70,7 +70,7 @@ export function LoginForm({ isConfigured }: { isConfigured: boolean }) {
         <div>
           <label
             htmlFor="password"
-            className="block font-mono text-xs tracking-wider text-cream-100 uppercase"
+            className="block font-mono text-xs tracking-wider text-fg-soft uppercase"
           >
             Password
           </label>
@@ -80,23 +80,23 @@ export function LoginForm({ isConfigured }: { isConfigured: boolean }) {
             type="password"
             autoComplete="current-password"
             required
-            className="mt-2 min-h-11 w-full rounded-xl border border-cream-50/20 bg-navy-950 px-3.5 text-sm text-cream-50 placeholder:text-haze/60"
+            className="mt-2 min-h-11 w-full rounded-xl border border-fg/20 bg-ink-950 px-3.5 text-sm text-fg placeholder:text-mute/60"
           />
         </div>
 
         <button
           type="submit"
           disabled={isPending || !isConfigured}
-          className="mt-2 inline-flex min-h-12 w-full items-center justify-center rounded-full bg-cream-50 px-6 font-mono text-xs font-medium tracking-wider text-navy-950 uppercase transition-colors hover:bg-cream-100 disabled:cursor-not-allowed disabled:opacity-50"
+          className="mt-2 inline-flex min-h-12 w-full items-center justify-center rounded-full bg-fg px-6 font-mono text-xs font-medium tracking-wider text-ink-950 uppercase transition-colors hover:bg-fg-soft disabled:cursor-not-allowed disabled:opacity-50"
         >
           {isPending ? "Signing in..." : "Sign in"}
         </button>
       </form>
 
-      <div className="mt-6 border-t border-cream-50/10 pt-4 text-center">
+      <div className="mt-6 border-t border-fg/10 pt-4 text-center">
         <Link
           href="/"
-          className="inline-flex min-h-11 items-center font-mono text-xs text-haze hover:text-cream-50"
+          className="inline-flex min-h-11 items-center font-mono text-xs text-mute hover:text-fg"
         >
           ← Back to public portfolio
         </Link>

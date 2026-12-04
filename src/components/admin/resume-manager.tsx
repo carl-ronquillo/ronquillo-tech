@@ -38,11 +38,11 @@ export function ResumeManager({ settings }: { settings: SiteSettings }) {
 
   return (
     <form onSubmit={handleSubmit} className="space-y-6">
-      <div className="border-b border-cream-50/12 pb-4">
-        <h2 className="font-display text-xl font-light text-cream-50">
+      <div className="border-b border-fg/12 pb-4">
+        <h2 className="font-display text-xl font-light text-fg">
           Resume PDF
         </h2>
-        <p className="mt-1 text-sm text-haze">
+        <p className="mt-1 text-sm text-mute">
           Replacing the PDF updates <code className="font-mono">/resume.pdf</code>{" "}
           immediately without changing the link.
         </p>
@@ -50,17 +50,17 @@ export function ResumeManager({ settings }: { settings: SiteSettings }) {
 
       <StatusBanner status={status} />
 
-      <div className="rounded-2xl border border-cream-50/12 bg-navy-950/60 p-5 space-y-3">
+      <div className="rounded-2xl border border-fg/12 bg-ink-950/60 p-5 space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <p className="font-mono text-xs text-haze uppercase">
+            <p className="font-mono text-xs text-mute uppercase">
               Current Resume File
             </p>
-            <p className="mt-1 font-mono text-sm text-cream-50">
+            <p className="mt-1 font-mono text-sm text-fg">
               {settings.resume_path ?? "No resume uploaded yet"}
             </p>
             {settings.resume_updated_at && (
-              <p className="mt-1 text-xs text-haze">
+              <p className="mt-1 text-xs text-mute">
                 Last updated:{" "}
                 {new Date(settings.resume_updated_at).toLocaleString()}
               </p>
@@ -89,7 +89,7 @@ export function ResumeManager({ settings }: { settings: SiteSettings }) {
           type="file"
           accept="application/pdf,.pdf"
           onChange={(e) => setFile(e.target.files?.[0] ?? null)}
-          className="mt-2 block min-h-11 w-full text-xs text-haze file:mr-3 file:min-h-10 file:rounded-full file:border file:border-cream-50/20 file:bg-navy-800 file:px-4 file:font-mono file:text-xs file:text-cream-50"
+          className="mt-2 block min-h-11 w-full text-xs text-mute file:mr-3 file:min-h-10 file:rounded-full file:border file:border-fg/20 file:bg-ink-800 file:px-4 file:font-mono file:text-xs file:text-fg"
         />
       </div>
 

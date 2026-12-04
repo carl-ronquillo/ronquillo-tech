@@ -32,19 +32,16 @@ export function SiteNav({
   const navItems: NavItem[] = [
     { id: "work", label: "Work", href: "#work" },
     { id: "about", label: "About", href: "#about" },
-    ...(showExperience || showCertificates
-      ? [
-          {
-            id: "background",
-            label: showExperience ? "Experience" : "Certificates",
-            href: "#background",
-          },
-        ]
+    { id: "stack", label: "Stack", href: "#stack" },
+    ...(showExperience
+      ? [{ id: "experience", label: "Experience", href: "#experience" }]
+      : []),
+    ...(showCertificates
+      ? [{ id: "certificates", label: "Certificates", href: "#certificates" }]
       : []),
     { id: "contact", label: "Contact", href: "#contact" },
   ];
 
-  // Scroll state: nav gets a more solid surface after leaving the hero
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 40);
     onScroll();
@@ -52,7 +49,6 @@ export function SiteNav({
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  // Active section tracking
   useEffect(() => {
     const sections = navItems
       .map((item) => document.getElementById(item.id))
@@ -72,7 +68,6 @@ export function SiteNav({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [showExperience, showCertificates]);
 
-  // Mobile overlay: scroll lock, Escape, focus trap
   useEffect(() => {
     if (!menuOpen) return;
 
@@ -117,40 +112,49 @@ export function SiteNav({
 
   return (
     <>
-      <header className="fixed top-3 right-0 left-0 z-40 px-4 sm:top-4 sm:px-6">
+      <header className="fixed inset-x-0 top-3 z-40 px-3 sm:top-4 sm:px-6">
         <div className="site-container flex items-center justify-between gap-3 px-0!">
           <a
+            id="nav-logo"
             href="#top"
-            aria-label={`${fullName}, back to top`}
-            className="logo-link inline-flex min-h-11 items-center rounded-full"
+            aria-label={`${fullName}, home`}
+            className="grid h-11 w-11 shrink-0 place-items-center rounded-full border border-fg/15 bg-ink-900/60 backdrop-blur-[10px]"
           >
-            <Logo size={46} />
+            <Logo size={26} />
           </a>
 
           <nav
             aria-label="Primary navigation"
-            className={`hidden items-center gap-1 rounded-full border px-2 py-1.5 backdrop-blur-md transition-colors duration-300 md:flex ${
+            className={`hidden items-center gap-0.5 rounded-full border p-1.5 backdrop-blur-[10px] transition-colors duration-300 md:flex ${
               scrolled
-                ? "border-cream-50/20 bg-navy-950/85"
-                : "border-cream-50/15 bg-navy-900/55"
+                ? "border-fg/15 bg-ink-950/80"
+                : "border-fg/10 bg-ink-900/50"
             }`}
           >
-            {navItems.map((item) => {
-              const isActive = activeId === item.id;
-              return (
-                <a
-                  key={item.id}
-                  href={item.href}
-                  className={`inline-flex min-h-9 items-center gap-1.5 rounded-full px-4 font-mono text-xs tracking-wide transition-all duration-300 ${
-                    isActive
-                      ? "bg-cream-50 text-navy-950"
-                      : "text-cream-100/80 hover:bg-cream-50/10 hover:text-cream-50"
-                  }`}
-                >
-                  {item.label}
-                </a>
-              );
-            })}
+            {navItems
+              .filter((i) => i.id !== "contact")
+              .map((item) => {
+                const isActive = activeId === item.id;
+                return (
+                  <a
+                    key={item.id}
+                    href={item.href}
+                    className={`inline-flex min-h-9 items-center gap-1.5 rounded-full px-3.5 font-mono text-xs tracking-wide transition-colors duration-300 ${
+                      isActive
+                        ? "bg-fg/10 text-fg"
+                        : "text-mute hover:bg-fg/5 hover:text-fg"
+                    }`}
+                  >
+                    {isActive && (
+                      <span
+                        className="h-1.5 w-1.5 rounded-full bg-lime"
+                        aria-hidden="true"
+                      />
+                    )}
+                    {item.label}
+                  </a>
+                );
+              })}
           </nav>
 
           <div className="flex items-center gap-2">
@@ -158,10 +162,13 @@ export function SiteNav({
               href="/resume.pdf"
               target="_blank"
               rel="noopener noreferrer"
-              className="hidden min-h-11 items-center gap-1.5 rounded-full border border-cream-50/25 bg-navy-900/55 px-4 font-mono text-xs font-medium tracking-wider text-cream-50 uppercase backdrop-blur-md transition-all hover:-translate-y-0.5 hover:bg-cream-50 hover:text-navy-950 md:inline-flex"
+              className="btn-ghost hidden !min-h-11 !px-5 lg:inline-flex"
             >
               <span>Resume</span>
               <span aria-hidden="true">↗</span>
+            </a>
+            <a href="#contact" className="btn-lime hidden !min-h-11 !px-5 md:inline-flex">
+              Contact
             </a>
 
             <button
@@ -171,12 +178,12 @@ export function SiteNav({
               aria-expanded={menuOpen}
               aria-controls="mobile-nav-overlay"
               aria-label="Open navigation menu"
-              className="inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-full border border-cream-50/25 bg-navy-900/70 px-4 font-mono text-xs tracking-wider text-cream-50 uppercase backdrop-blur-md transition-colors hover:border-cream-50/50 md:hidden"
+              className="btn-ghost !min-h-11 !px-4 md:hidden"
             >
               <span>Menu</span>
               <span aria-hidden="true" className="flex flex-col gap-[3px]">
-                <span className="block h-px w-4 bg-cream-50" />
-                <span className="block h-px w-2.5 self-end bg-cream-50" />
+                <span className="block h-px w-4 bg-fg" />
+                <span className="block h-px w-2.5 self-end bg-lime" />
               </span>
             </button>
           </div>
@@ -190,10 +197,12 @@ export function SiteNav({
           role="dialog"
           aria-modal="true"
           aria-label="Mobile navigation"
-          className="menu-overlay fixed inset-0 z-50 flex flex-col justify-between bg-navy-950 px-6 pt-4 pb-[max(2rem,env(safe-area-inset-bottom))] md:hidden"
+          className="menu-overlay fixed inset-0 z-50 flex flex-col justify-between bg-ink-950 px-6 pt-3 pb-[max(2rem,env(safe-area-inset-bottom))] md:hidden"
         >
           <div className="flex items-center justify-between">
-            <Logo size={46} />
+            <span className="grid h-11 w-11 place-items-center rounded-full border border-fg/15 bg-ink-900/60">
+              <Logo size={26} />
+            </span>
             <button
               type="button"
               onClick={() => {
@@ -201,7 +210,7 @@ export function SiteNav({
                 menuButtonRef.current?.focus();
               }}
               aria-label="Close navigation menu"
-              className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-full border border-cream-50/25 px-4 font-mono text-xs tracking-wider text-cream-50 uppercase transition-colors hover:bg-navy-800"
+              className="btn-ghost !min-h-11 !px-5"
             >
               Close
             </button>
@@ -214,10 +223,10 @@ export function SiteNav({
                   href={item.href}
                   onClick={() => setMenuOpen(false)}
                   style={{ animationDelay: `${120 + idx * 70}ms` }}
-                  className="nav-link-in flex min-h-16 items-center justify-between border-b border-cream-50/10 py-3 font-display text-4xl font-light tracking-[-0.03em] text-cream-50 transition-colors hover:text-amber"
+                  className="nav-link-in flex min-h-16 items-center justify-between border-b border-fg/10 py-3 text-4xl font-light tracking-[-0.035em] text-fg transition-colors hover:text-lime"
                 >
                   <span>{item.label}</span>
-                  <span className="font-mono text-xs text-haze">
+                  <span className="font-mono text-xs text-mute">
                     {String(idx + 1).padStart(2, "0")}
                   </span>
                 </a>
@@ -226,24 +235,24 @@ export function SiteNav({
           </ul>
 
           <div
-            className="nav-link-in flex flex-col gap-4 border-t border-cream-50/15 pt-5"
-            style={{ animationDelay: "480ms" }}
+            className="nav-link-in flex flex-col gap-4 border-t border-fg/10 pt-5"
+            style={{ animationDelay: "560ms" }}
           >
             <a
               href="/resume.pdf"
               target="_blank"
               rel="noopener noreferrer"
               onClick={() => setMenuOpen(false)}
-              className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-cream-50 px-6 font-mono text-xs font-medium tracking-wider text-navy-950 uppercase"
+              className="btn-lime"
             >
               <span>Download resume</span>
               <span aria-hidden="true">↗</span>
             </a>
-            <div className="flex flex-wrap items-center justify-between gap-3 font-mono text-xs text-haze">
+            <div className="flex flex-wrap items-center justify-between gap-3 font-mono text-xs text-mute">
               <a
                 href={`mailto:${contacts.email}`}
                 onClick={() => setMenuOpen(false)}
-                className="inline-flex min-h-11 items-center hover:text-cream-50"
+                className="inline-flex min-h-11 items-center hover:text-fg"
               >
                 {contacts.email}
               </a>
@@ -252,7 +261,7 @@ export function SiteNav({
                   href={contacts.github_url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex min-h-11 items-center hover:text-cream-50"
+                  className="inline-flex min-h-11 items-center hover:text-fg"
                 >
                   GitHub ↗
                 </a>
@@ -260,7 +269,7 @@ export function SiteNav({
                   href={contacts.linkedin_url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex min-h-11 items-center hover:text-cream-50"
+                  className="inline-flex min-h-11 items-center hover:text-fg"
                 >
                   LinkedIn ↗
                 </a>

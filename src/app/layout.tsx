@@ -1,29 +1,24 @@
 import type { Metadata, Viewport } from "next";
-import {
-  Plus_Jakarta_Sans,
-  Hanken_Grotesk,
-  IBM_Plex_Mono,
-} from "next/font/google";
+import { Geist, Geist_Mono, Instrument_Serif } from "next/font/google";
 import "./globals.css";
 
-const plusJakartaSans = Plus_Jakarta_Sans({
-  variable: "--font-display",
+const geist = Geist({
+  variable: "--font-geist-sans",
   subsets: ["latin"],
-  weight: ["300", "400", "500", "600"],
   display: "swap",
 });
 
-const hankenGrotesk = Hanken_Grotesk({
-  variable: "--font-hanken-grotesk",
+const geistMono = Geist_Mono({
+  variable: "--font-geist-mono",
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
   display: "swap",
 });
 
-const ibmPlexMono = IBM_Plex_Mono({
-  variable: "--font-ibm-plex-mono",
+const instrumentSerif = Instrument_Serif({
+  variable: "--font-instrument-serif",
   subsets: ["latin"],
-  weight: ["400", "500"],
+  weight: "400",
+  style: ["italic", "normal"],
   display: "swap",
 });
 
@@ -33,22 +28,22 @@ const siteUrl =
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
-    default: "Carl C. Ronquillo | Full Stack Developer",
-    template: "%s | Carl C. Ronquillo",
+    default: "Carl Ronquillo | Full Stack Developer",
+    template: "%s | Carl Ronquillo",
   },
   description:
     "Portfolio of Carl C. Ronquillo, a Computer Science student at Pamantasan ng Lungsod ng Pasig building full stack web applications with machine learning and LLM features.",
   openGraph: {
     type: "website",
     locale: "en_PH",
-    siteName: "Ronquillo Tech",
-    title: "Carl C. Ronquillo | Full Stack Developer",
+    siteName: "Carl Ronquillo",
+    title: "Carl Ronquillo | Full Stack Developer",
     description:
       "Full stack web applications with machine learning and LLM features.",
   },
   twitter: {
     card: "summary_large_image",
-    title: "Carl C. Ronquillo | Full Stack Developer",
+    title: "Carl Ronquillo | Full Stack Developer",
     description:
       "Full stack web applications with machine learning and LLM features.",
   },
@@ -57,7 +52,7 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#070E24",
+  themeColor: "#050805",
 };
 
 export default function RootLayout({
@@ -68,12 +63,13 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${plusJakartaSans.variable} ${hankenGrotesk.variable} ${ibmPlexMono.variable}`}
+      suppressHydrationWarning
+      className={`${geist.variable} ${geistMono.variable} ${instrumentSerif.variable}`}
     >
-      <body className="min-h-dvh flex flex-col bg-navy-950 text-cream-50 font-sans antialiased">
+      <body className="flex min-h-dvh flex-col font-sans antialiased">
         <a
           href="#main-content"
-          className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50 focus:rounded-full focus:bg-amber focus:px-4 focus:py-2 focus:font-mono focus:text-xs focus:font-medium focus:text-navy-950"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[110] focus:rounded-full focus:bg-lime focus:px-4 focus:py-2 focus:font-mono focus:text-xs focus:font-medium focus:text-ink-950"
         >
           Skip to content
         </a>

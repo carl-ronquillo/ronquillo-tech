@@ -120,22 +120,22 @@ export function ExperienceManager({
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-cream-50/12 pb-4">
+      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-fg/12 pb-4">
         <div>
-          <h2 className="font-display text-xl font-light text-cream-50">
+          <h2 className="font-display text-xl font-light text-fg">
             Experience
           </h2>
-          <p className="mt-1 text-sm text-haze">
+          <p className="mt-1 text-sm text-mute">
             Manage work entries and control whether the Experience section is shown.
           </p>
         </div>
 
-        <label className="inline-flex min-h-11 cursor-pointer items-center gap-2.5 rounded-full border border-cream-50/20 bg-navy-950 px-4 py-2 font-mono text-xs text-cream-100">
+        <label className="inline-flex min-h-11 cursor-pointer items-center gap-2.5 rounded-full border border-fg/20 bg-ink-950 px-4 py-2 font-mono text-xs text-fg-soft">
           <input
             type="checkbox"
             checked={showSection}
             onChange={(e) => handleToggleSection(e.target.checked)}
-            className="h-4 w-4 accent-amber"
+            className="h-4 w-4 accent-lime"
           />
           <span>Show Experience section on site</span>
         </label>
@@ -147,18 +147,18 @@ export function ExperienceManager({
         {experiences.map((exp, idx) => (
           <div
             key={exp.id}
-            className="flex flex-col justify-between gap-3 rounded-2xl border border-cream-50/12 bg-navy-950/60 p-4 sm:flex-row sm:items-center"
+            className="flex flex-col justify-between gap-3 rounded-2xl border border-fg/12 bg-ink-950/60 p-4 sm:flex-row sm:items-center"
           >
             <div>
-              <p className="font-display text-base text-cream-50">
+              <p className="font-display text-base text-fg">
                 {exp.role}{" "}
                 {exp.is_placeholder && (
-                  <span className="font-mono text-xs text-amber">
+                  <span className="font-mono text-xs text-lime">
                     (Placeholder)
                   </span>
                 )}
               </p>
-              <p className="text-xs text-haze">
+              <p className="text-xs text-mute">
                 {exp.company} · {exp.is_visible ? "Visible" : "Hidden"}
               </p>
             </div>
@@ -209,10 +209,10 @@ export function ExperienceManager({
 
       <form
         onSubmit={handleSubmit}
-        className="space-y-4 rounded-2xl border border-cream-50/15 bg-navy-950/60 p-5"
+        className="space-y-4 rounded-2xl border border-fg/15 bg-ink-950/60 p-5"
       >
         <div className="flex items-center justify-between">
-          <h3 className="font-mono text-xs tracking-wider text-amber uppercase">
+          <h3 className="font-mono text-xs tracking-wider text-lime uppercase">
             {editingId ? "Edit Experience" : "Add Experience"}
           </h3>
           {editingId && (
@@ -311,30 +311,30 @@ export function ExperienceManager({
         </div>
 
         <div className="flex flex-wrap gap-5">
-          <label className="inline-flex min-h-11 items-center gap-2 text-sm text-cream-100">
+          <label className="inline-flex min-h-11 items-center gap-2 text-sm text-fg-soft">
             <input
               type="checkbox"
               checked={isCurrent}
               onChange={(e) => setIsCurrent(e.target.checked)}
-              className="h-4 w-4 accent-amber"
+              className="h-4 w-4 accent-lime"
             />
             <span>Current role</span>
           </label>
-          <label className="inline-flex min-h-11 items-center gap-2 text-sm text-cream-100">
+          <label className="inline-flex min-h-11 items-center gap-2 text-sm text-fg-soft">
             <input
               type="checkbox"
               checked={isPlaceholder}
               onChange={(e) => setIsPlaceholder(e.target.checked)}
-              className="h-4 w-4 accent-amber"
+              className="h-4 w-4 accent-lime"
             />
             <span>Mark as placeholder</span>
           </label>
-          <label className="inline-flex min-h-11 items-center gap-2 text-sm text-cream-100">
+          <label className="inline-flex min-h-11 items-center gap-2 text-sm text-fg-soft">
             <input
               type="checkbox"
               checked={isVisible}
               onChange={(e) => setIsVisible(e.target.checked)}
-              className="h-4 w-4 accent-amber"
+              className="h-4 w-4 accent-lime"
             />
             <span>Visible on public site</span>
           </label>

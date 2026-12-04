@@ -59,11 +59,11 @@ export function ProfileManager({ profile }: { profile: Profile }) {
 
   return (
     <form onSubmit={handleSubmit} className="space-y-6">
-      <div className="border-b border-cream-50/12 pb-4">
-        <h2 className="font-display text-xl font-light text-cream-50">
+      <div className="border-b border-fg/12 pb-4">
+        <h2 className="font-display text-xl font-light text-fg">
           Profile
         </h2>
-        <p className="mt-1 text-sm text-haze">
+        <p className="mt-1 text-sm text-mute">
           Manage your name, hero headline, bio, location, and avatar.
         </p>
       </div>
@@ -128,10 +128,10 @@ export function ProfileManager({ profile }: { profile: Profile }) {
         />
       </div>
 
-      <div className="rounded-2xl border border-cream-50/12 bg-navy-950/60 p-4 space-y-4">
+      <div className="rounded-2xl border border-fg/12 bg-ink-950/60 p-4 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-4">
-            <div className="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-full border border-cream-50/25 bg-navy-800">
+            <div className="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-full border border-fg/25 bg-ink-800">
               {currentPhotoUrl && !removePhoto ? (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img
@@ -140,14 +140,14 @@ export function ProfileManager({ profile }: { profile: Profile }) {
                   className="h-full w-full object-cover"
                 />
               ) : (
-                <span className="font-mono text-sm text-cream-50">CR</span>
+                <span className="font-mono text-sm text-fg">CR</span>
               )}
             </div>
             <div>
-              <p className="font-mono text-xs text-cream-100 uppercase">
+              <p className="font-mono text-xs text-fg-soft uppercase">
                 Profile Photo
               </p>
-              <p className="mt-1 text-xs text-haze">
+              <p className="mt-1 text-xs text-mute">
                 Resized to max 512px before upload (JPEG, PNG, WebP, max 5 MB).
               </p>
             </div>
@@ -177,7 +177,7 @@ export function ProfileManager({ profile }: { profile: Profile }) {
                 setSelectedFile(e.target.files?.[0] ?? null);
                 setRemovePhoto(false);
               }}
-              className="mt-1.5 block min-h-11 w-full text-xs text-haze file:mr-3 file:min-h-10 file:rounded-full file:border file:border-cream-50/20 file:bg-navy-800 file:px-4 file:font-mono file:text-xs file:text-cream-50"
+              className="mt-1.5 block min-h-11 w-full text-xs text-mute file:mr-3 file:min-h-10 file:rounded-full file:border file:border-fg/20 file:bg-ink-800 file:px-4 file:font-mono file:text-xs file:text-fg"
             />
           </div>
 

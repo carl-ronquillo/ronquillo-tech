@@ -74,11 +74,11 @@ export function SkillsManager({
 
   return (
     <div className="space-y-6">
-      <div className="border-b border-cream-50/12 pb-4">
-        <h2 className="font-display text-xl font-light text-cream-50">
+      <div className="border-b border-fg/12 pb-4">
+        <h2 className="font-display text-xl font-light text-fg">
           Skills & Categories
         </h2>
-        <p className="mt-1 text-sm text-haze">
+        <p className="mt-1 text-sm text-mute">
           Add, rename, reorder, or remove skill categories and individual skills.
         </p>
       </div>
@@ -103,9 +103,9 @@ export function SkillsManager({
         {categories.map((cat, cIdx) => (
           <div
             key={cat.id}
-            className="rounded-2xl border border-cream-50/12 bg-navy-950/60 p-4 space-y-4"
+            className="rounded-2xl border border-fg/12 bg-ink-950/60 p-4 space-y-4"
           >
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-cream-50/10 pb-3">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-fg/10 pb-3">
               {editingCatId === cat.id ? (
                 <div className="flex flex-1 flex-wrap items-center gap-2">
                   <input
@@ -143,7 +143,7 @@ export function SkillsManager({
                   </button>
                 </div>
               ) : (
-                <h3 className="font-display text-base font-normal text-cream-50">
+                <h3 className="font-display text-base font-normal text-fg">
                   {cat.name}
                 </h3>
               )}
@@ -201,7 +201,7 @@ export function SkillsManager({
               {cat.skills.map((skill, sIdx) => (
                 <div
                   key={skill.id}
-                  className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-cream-50/15 bg-navy-800 px-3 py-1 font-mono text-xs text-cream-100"
+                  className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-fg/15 bg-ink-800 px-3 py-1 font-mono text-xs text-fg-soft"
                 >
                   <span>{skill.name}</span>
                   <button
@@ -209,7 +209,7 @@ export function SkillsManager({
                     disabled={isPending || sIdx === 0}
                     onClick={() => handleMoveSkill(cat, sIdx, -1)}
                     aria-label={`Move ${skill.name} left`}
-                    className="min-h-8 min-w-8 rounded-full px-1 text-haze hover:text-cream-50 disabled:opacity-30"
+                    className="min-h-8 min-w-8 rounded-full px-1 text-mute hover:text-fg disabled:opacity-30"
                   >
                     ←
                   </button>
@@ -218,7 +218,7 @@ export function SkillsManager({
                     disabled={isPending || sIdx === cat.skills.length - 1}
                     onClick={() => handleMoveSkill(cat, sIdx, 1)}
                     aria-label={`Move ${skill.name} right`}
-                    className="min-h-8 min-w-8 rounded-full px-1 text-haze hover:text-cream-50 disabled:opacity-30"
+                    className="min-h-8 min-w-8 rounded-full px-1 text-mute hover:text-fg disabled:opacity-30"
                   >
                     →
                   </button>

@@ -13,17 +13,15 @@ const prefersReducedMotion = () =>
   window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 /* -------------------------------------------------------------------------- */
-/* Reveal: fades and slides content in as it enters the viewport              */
+/* Reveal: content focuses into place (opacity, lift, blur) once on scroll     */
 /* -------------------------------------------------------------------------- */
 export function Reveal({
   children,
   delay = 0,
-  variant = "up",
   className = "",
 }: {
   children: ReactNode;
   delay?: number;
-  variant?: "up" | "scale" | "left" | "blur";
   className?: string;
 }) {
   const ref = useRef<HTMLDivElement>(null);
@@ -39,7 +37,7 @@ export function Reveal({
           io.disconnect();
         }
       },
-      { threshold: 0.12, rootMargin: "0px 0px -6% 0px" }
+      { threshold: 0.1, rootMargin: "0px 0px -6% 0px" }
     );
     io.observe(el);
     return () => io.disconnect();
@@ -50,7 +48,7 @@ export function Reveal({
   return (
     <div
       ref={ref}
-      data-reveal={variant}
+      data-reveal=""
       data-shown={shown}
       style={style}
       className={className}
@@ -61,7 +59,7 @@ export function Reveal({
 }
 
 /* -------------------------------------------------------------------------- */
-/* ScrollProgress: thin reading-progress bar pinned to the top                 */
+/* ScrollProgress: thin lime bar pinned to the top                             */
 /* -------------------------------------------------------------------------- */
 export function ScrollProgress() {
   const ref = useRef<HTMLDivElement>(null);
@@ -91,17 +89,17 @@ export function ScrollProgress() {
     <div
       ref={ref}
       aria-hidden="true"
-      className="fixed top-0 right-0 left-0 z-70 h-[3px] origin-left scale-x-0 bg-amber"
+      className="fixed top-0 right-0 left-0 z-[70] h-[2px] origin-left scale-x-0 bg-lime shadow-[0_0_12px_rgba(198,255,61,0.7)]"
     />
   );
 }
 
 /* -------------------------------------------------------------------------- */
-/* Magnetic: element gently follows the pointer (mouse only)                  */
+/* Magnetic: element gently follows the pointer (mouse only)                   */
 /* -------------------------------------------------------------------------- */
 export function Magnetic({
   children,
-  strength = 0.28,
+  strength = 0.25,
   className = "",
 }: {
   children: ReactNode;
@@ -133,12 +131,12 @@ export function Magnetic({
 }
 
 /* -------------------------------------------------------------------------- */
-/* TiltCard: subtle 3D tilt toward the pointer (mouse only)                   */
+/* TiltCard: cursor-follow tilt, mouse only, off for reduced motion            */
 /* -------------------------------------------------------------------------- */
 export function TiltCard({
   children,
   className = "",
-  max = 5,
+  max = 6,
 }: {
   children: ReactNode;
   className?: string;
@@ -152,6 +150,7 @@ export function TiltCard({
       className={`transition-transform duration-300 ease-out will-change-transform ${className}`}
       onPointerMove={(e) => {
         if (e.pointerType !== "mouse" || prefersReducedMotion()) return;
+        if (window.innerWidth < 768) return;
         const el = ref.current;
         if (!el) return;
         const r = el.getBoundingClientRect();
@@ -159,7 +158,7 @@ export function TiltCard({
         const py = (e.clientY - r.top) / r.height;
         const rotY = (px - 0.5) * max * 2;
         const rotX = (0.5 - py) * max * 2;
-        el.style.transform = `perspective(1000px) rotateX(${rotX}deg) rotateY(${rotY}deg) translateY(-4px)`;
+        el.style.transform = `perspective(1100px) rotateX(${rotX}deg) rotateY(${rotY}deg)`;
       }}
       onPointerLeave={() => {
         if (ref.current) ref.current.style.transform = "";
@@ -171,7 +170,7 @@ export function TiltCard({
 }
 
 /* -------------------------------------------------------------------------- */
-/* CountUp: animates a number from 0 when scrolled into view                  */
+/* CountUp: counts from 0 once when scrolled into view                         */
 /* -------------------------------------------------------------------------- */
 export function CountUp({ to, duration = 1400 }: { to: number; duration?: number }) {
   const ref = useRef<HTMLSpanElement>(null);

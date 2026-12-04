@@ -1,50 +1,89 @@
+import { useId } from "react";
+
+interface LogoProps {
+  size?: number;
+  /** Draws the monogram on with a stroke animation. */
+  animated?: boolean;
+  /** Uses currentColor instead of neon lime. */
+  monochrome?: boolean;
+  className?: string;
+}
+
 /**
- * Brand mark: a "CR" monogram inside a thin ring with a small orbiting dot.
- * Matches the navy and cream palette and the orbit motif used in the hero.
+ * CR monogram. One stroke weight, rounded caps.
+ * - An open "C" arc wraps the "R" (stem + bowl).
+ * - The R's leg crosses the C with an over/under break, then extends and
+ *   fades out like a trail of light.
  */
-export function Logo({ size = 44, className = "" }: { size?: number; className?: string }) {
+export function Logo({
+  size = 40,
+  animated = false,
+  monochrome = false,
+  className = "",
+}: LogoProps) {
+  const uid = useId().replace(/:/g, "");
+  const color = monochrome ? "currentColor" : "#c6ff3d";
+  const gradId = `crTrail-${uid}`;
+  const maskId = `crMask-${uid}`;
+
   return (
     <svg
-      viewBox="0 0 48 48"
+      viewBox="0 0 64 64"
       width={size}
       height={size}
       fill="none"
       aria-hidden="true"
-      className={`logo-mark ${className}`}
+      focusable="false"
+      className={`${animated ? "logo-animated" : ""} ${className}`}
     >
-      <circle cx="24" cy="24" r="22" className="fill-navy-900/80" />
-      <circle
-        cx="24"
-        cy="24"
-        r="21"
-        stroke="#FBF7EC"
-        strokeOpacity="0.4"
-        strokeWidth="1"
+      <defs>
+        <linearGradient
+          id={gradId}
+          gradientUnits="userSpaceOnUse"
+          x1="33"
+          y1="32"
+          x2="56"
+          y2="61.5"
+        >
+          <stop offset="0" stopColor={color} />
+          <stop offset="0.5" stopColor={color} />
+          <stop offset="1" stopColor={color} stopOpacity="0" />
+        </linearGradient>
+        <mask id={maskId} maskUnits="userSpaceOnUse" x="0" y="0" width="64" height="64">
+          <rect width="64" height="64" fill="white" />
+          <circle cx="45.4" cy="47.8" r="4.2" fill="black" />
+        </mask>
+      </defs>
+
+      {/* C: open arc */}
+      <path
+        className="logo-stroke"
+        pathLength={1}
+        d="M48.2 19.7 A22 22 0 1 0 48.2 44.3"
+        stroke={color}
+        strokeWidth="3.6"
+        strokeLinecap="round"
+        mask={`url(#${maskId})`}
       />
-      <circle
-        cx="24"
-        cy="24"
-        r="15.5"
-        stroke="#8C9BC0"
-        strokeOpacity="0.45"
-        strokeWidth="0.75"
-        strokeDasharray="1.5 3"
+      {/* R: stem + bowl */}
+      <path
+        className="logo-stroke"
+        pathLength={1}
+        d="M27 46 V18 H37.5 A7 7 0 0 1 37.5 32 H27"
+        stroke={color}
+        strokeWidth="3.6"
+        strokeLinecap="round"
+        strokeLinejoin="round"
       />
-      <g className="logo-orbit" style={{ transformOrigin: "24px 24px" }}>
-        <circle cx="24" cy="2.5" r="2.4" fill="#E8A04C" />
-      </g>
-      <text
-        x="24"
-        y="29.2"
-        textAnchor="middle"
-        fontSize="15"
-        fontWeight="500"
-        letterSpacing="-0.6"
-        fill="#FBF7EC"
-        style={{ fontFamily: "var(--font-display), system-ui, sans-serif" }}
-      >
-        CR
-      </text>
+      {/* R: leg that extends into a fading trail */}
+      <path
+        className="logo-stroke"
+        pathLength={1}
+        d="M33 32 L56 61.5"
+        stroke={`url(#${gradId})`}
+        strokeWidth="3.6"
+        strokeLinecap="round"
+      />
     </svg>
   );
 }

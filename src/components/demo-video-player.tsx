@@ -81,11 +81,11 @@ export function DemoVideoPlayer({
 
   if (!videoUrl && !uploadedVideoSrc) {
     return (
-      <div className="flex aspect-video w-full flex-col items-center justify-center rounded-3xl border border-cream-50/15 bg-navy-900 p-6 text-center">
-        <span className="font-mono text-xs tracking-[0.16em] text-haze uppercase">
+      <div className="flex aspect-video w-full flex-col items-center justify-center rounded-3xl border border-fg/15 bg-glass p-6 text-center">
+        <span className="font-mono text-xs tracking-[0.16em] text-mute uppercase">
           Demo Video
         </span>
-        <p className="mt-2 text-sm text-cream-300">
+        <p className="mt-2 text-sm text-fg-dim">
           Video demonstration has not been uploaded yet.
         </p>
       </div>
@@ -97,7 +97,7 @@ export function DemoVideoPlayer({
   if (activated) {
     if (uploadedVideoSrc) {
       return (
-        <div className="aspect-video w-full overflow-hidden rounded-3xl border border-cream-50/15 bg-navy-950">
+        <div className="aspect-video w-full overflow-hidden rounded-3xl border border-fg/15 bg-ink-950">
           <video
             src={uploadedVideoSrc}
             poster={posterSrc ?? undefined}
@@ -114,7 +114,7 @@ export function DemoVideoPlayer({
 
     if (embed?.kind === "iframe") {
       return (
-        <div className="aspect-video w-full overflow-hidden rounded-3xl border border-cream-50/15 bg-navy-950">
+        <div className="aspect-video w-full overflow-hidden rounded-3xl border border-fg/15 bg-ink-950">
           <iframe
             src={embed.src}
             title={`${title} demo video`}
@@ -128,7 +128,7 @@ export function DemoVideoPlayer({
   }
 
   return (
-    <div className="relative aspect-video w-full overflow-hidden rounded-3xl border border-cream-50/15 bg-navy-900">
+    <div className="relative aspect-video w-full overflow-hidden rounded-3xl border border-fg/15 bg-glass">
       {posterSrc && (
         // eslint-disable-next-line @next/next/no-img-element
         <img
@@ -137,8 +137,8 @@ export function DemoVideoPlayer({
           className="h-full w-full object-cover opacity-50"
         />
       )}
-      <div className="absolute inset-0 flex flex-col items-center justify-center gap-4 bg-navy-950/60 p-6 text-center">
-        <span className="font-mono text-xs tracking-[0.16em] text-haze uppercase">
+      <div className="absolute inset-0 flex flex-col items-center justify-center gap-4 bg-ink-950/60 p-6 text-center">
+        <span className="font-mono text-xs tracking-[0.16em] text-mute uppercase">
           Project Walkthrough
         </span>
         {embed?.kind === "link" && !uploadedVideoSrc ? (
@@ -146,7 +146,7 @@ export function DemoVideoPlayer({
             href={embed.src}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex min-h-12 items-center gap-2 rounded-full bg-cream-50 px-6 font-mono text-xs font-medium tracking-wider text-navy-950 uppercase transition-transform hover:-translate-y-0.5"
+            className="inline-flex min-h-12 items-center gap-2 rounded-full bg-fg px-6 font-mono text-xs font-medium tracking-wider text-ink-950 uppercase transition-transform hover:-translate-y-0.5"
           >
             <span>Open demo video</span>
             <span aria-hidden="true">↗</span>
@@ -155,11 +155,11 @@ export function DemoVideoPlayer({
           <button
             type="button"
             onClick={() => setActivated(true)}
-            className="inline-flex min-h-12 items-center gap-2.5 rounded-full bg-cream-50 px-6 font-mono text-xs font-medium tracking-wider text-navy-950 uppercase transition-transform hover:-translate-y-0.5"
+            className="inline-flex min-h-12 items-center gap-2.5 rounded-full bg-fg px-6 font-mono text-xs font-medium tracking-wider text-ink-950 uppercase transition-transform hover:-translate-y-0.5"
           >
             <span
               aria-hidden="true"
-              className="inline-block h-0 w-0 border-y-[5px] border-l-[9px] border-y-transparent border-l-navy-950"
+              className="inline-block h-0 w-0 border-y-[5px] border-l-[9px] border-y-transparent border-l-ink-950"
             />
             <span>Play demo video</span>
           </button>

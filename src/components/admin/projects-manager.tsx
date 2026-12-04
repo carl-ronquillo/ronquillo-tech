@@ -232,11 +232,11 @@ export function ProjectsManager({ projects }: { projects: Project[] }) {
 
   return (
     <div className="space-y-6">
-      <div className="border-b border-cream-50/12 pb-4">
-        <h2 className="font-display text-xl font-light text-cream-50">
+      <div className="border-b border-fg/12 pb-4">
+        <h2 className="font-display text-xl font-light text-fg">
           Projects
         </h2>
-        <p className="mt-1 text-sm text-haze">
+        <p className="mt-1 text-sm text-mute">
           Manage portfolio projects, ordering, visibility, media, and demo videos.
         </p>
       </div>
@@ -248,13 +248,13 @@ export function ProjectsManager({ projects }: { projects: Project[] }) {
         {projects.map((p, idx) => (
           <div
             key={p.id}
-            className="flex flex-col justify-between gap-3 rounded-2xl border border-cream-50/12 bg-navy-950/60 p-4 lg:flex-row lg:items-center"
+            className="flex flex-col justify-between gap-3 rounded-2xl border border-fg/12 bg-ink-950/60 p-4 lg:flex-row lg:items-center"
           >
             <div className="min-w-0">
-              <p className="truncate font-display text-base text-cream-50">
+              <p className="truncate font-display text-base text-fg">
                 {p.title}
               </p>
-              <p className="mt-0.5 font-mono text-xs text-haze">
+              <p className="mt-0.5 font-mono text-xs text-mute">
                 /{p.slug} · {p.is_visible ? "Visible" : "Hidden"}
                 {p.is_featured ? " · Featured" : ""}
               </p>
@@ -348,10 +348,10 @@ export function ProjectsManager({ projects }: { projects: Project[] }) {
       {/* Create / Edit Project Form */}
       <form
         onSubmit={handleSubmit}
-        className="space-y-5 rounded-2xl border border-cream-50/15 bg-navy-950/60 p-5"
+        className="space-y-5 rounded-2xl border border-fg/15 bg-ink-950/60 p-5"
       >
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h3 className="font-mono text-xs tracking-wider text-amber uppercase">
+          <h3 className="font-mono text-xs tracking-wider text-lime uppercase">
             {editingId ? "Edit Project" : "Add New Project"}
           </h3>
           {editingId && (
@@ -558,7 +558,7 @@ export function ProjectsManager({ projects }: { projects: Project[] }) {
             {techTags.map((tag) => (
               <span
                 key={tag}
-                className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-cream-50/20 bg-navy-800 px-3 py-1 font-mono text-xs text-cream-100"
+                className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-fg/20 bg-ink-800 px-3 py-1 font-mono text-xs text-fg-soft"
               >
                 <span>{tag}</span>
                 <button
@@ -630,7 +630,7 @@ export function ProjectsManager({ projects }: { projects: Project[] }) {
         </div>
 
         {/* Cover Image */}
-        <div className="rounded-2xl border border-cream-50/12 bg-navy-900 p-4 space-y-3">
+        <div className="rounded-2xl border border-fg/12 bg-ink-900 p-4 space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <span className={labelClass}>Cover Image (JPEG/PNG/WebP, max 5 MB)</span>
             {coverPreviewUrl && !removeCover && (
@@ -648,7 +648,7 @@ export function ProjectsManager({ projects }: { projects: Project[] }) {
             <img
               src={coverPreviewUrl}
               alt={coverAlt || title}
-              className="max-h-40 rounded-xl border border-cream-50/15 object-cover"
+              className="max-h-40 rounded-xl border border-fg/15 object-cover"
             />
           )}
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -660,7 +660,7 @@ export function ProjectsManager({ projects }: { projects: Project[] }) {
                 setCoverFile(e.target.files?.[0] ?? null);
                 setRemoveCover(false);
               }}
-              className="block min-h-11 w-full text-xs text-haze file:mr-3 file:min-h-10 file:rounded-full file:border file:border-cream-50/20 file:bg-navy-800 file:px-4 file:font-mono file:text-xs file:text-cream-50"
+              className="block min-h-11 w-full text-xs text-mute file:mr-3 file:min-h-10 file:rounded-full file:border file:border-fg/20 file:bg-ink-800 file:px-4 file:font-mono file:text-xs file:text-fg"
             />
             <input
               type="text"
@@ -674,7 +674,7 @@ export function ProjectsManager({ projects }: { projects: Project[] }) {
         </div>
 
         {/* Gallery */}
-        <div className="rounded-2xl border border-cream-50/12 bg-navy-900 p-4 space-y-3">
+        <div className="rounded-2xl border border-fg/12 bg-ink-900 p-4 space-y-3">
           <span className={labelClass}>Gallery Images (JPEG/PNG/WebP, max 5 MB each)</span>
           {keptGalleryPaths.length > 0 && (
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
@@ -714,14 +714,14 @@ export function ProjectsManager({ projects }: { projects: Project[] }) {
             onChange={(e) =>
               setGalleryFiles(Array.from(e.target.files ?? []))
             }
-            className="block min-h-11 w-full text-xs text-haze file:mr-3 file:min-h-10 file:rounded-full file:border file:border-cream-50/20 file:bg-navy-800 file:px-4 file:font-mono file:text-xs file:text-cream-50"
+            className="block min-h-11 w-full text-xs text-mute file:mr-3 file:min-h-10 file:rounded-full file:border file:border-fg/20 file:bg-ink-800 file:px-4 file:font-mono file:text-xs file:text-fg"
           />
         </div>
 
         {/* Demo Video */}
-        <div className="rounded-2xl border border-cream-50/12 bg-navy-900 p-4 space-y-3">
+        <div className="rounded-2xl border border-fg/12 bg-ink-900 p-4 space-y-3">
           <span className={labelClass}>Demo Video</span>
-          <p className="text-xs text-haze">
+          <p className="text-xs text-mute">
             External URLs (YouTube, Vimeo, Loom, Google Drive) are recommended
             for fast playback. Uploaded MP4/WebM files are limited to 50 MB.
           </p>
@@ -742,7 +742,7 @@ export function ProjectsManager({ projects }: { projects: Project[] }) {
                 setVideoFile(e.target.files?.[0] ?? null);
                 setRemoveVideoFile(false);
               }}
-              className="block min-h-11 flex-1 text-xs text-haze file:mr-3 file:min-h-10 file:rounded-full file:border file:border-cream-50/20 file:bg-navy-800 file:px-4 file:font-mono file:text-xs file:text-cream-50"
+              className="block min-h-11 flex-1 text-xs text-mute file:mr-3 file:min-h-10 file:rounded-full file:border file:border-fg/20 file:bg-ink-800 file:px-4 file:font-mono file:text-xs file:text-fg"
             />
             {existingVideoPath && !removeVideoFile && (
               <button
@@ -758,39 +758,39 @@ export function ProjectsManager({ projects }: { projects: Project[] }) {
 
         {/* Flags */}
         <div className="flex flex-wrap gap-5">
-          <label className="inline-flex min-h-11 items-center gap-2 text-sm text-cream-100">
+          <label className="inline-flex min-h-11 items-center gap-2 text-sm text-fg-soft">
             <input
               type="checkbox"
               checked={isOngoing}
               onChange={(e) => setIsOngoing(e.target.checked)}
-              className="h-4 w-4 accent-amber"
+              className="h-4 w-4 accent-lime"
             />
             <span>Ongoing</span>
           </label>
-          <label className="inline-flex min-h-11 items-center gap-2 text-sm text-cream-100">
+          <label className="inline-flex min-h-11 items-center gap-2 text-sm text-fg-soft">
             <input
               type="checkbox"
               checked={repoIsPrivate}
               onChange={(e) => setRepoIsPrivate(e.target.checked)}
-              className="h-4 w-4 accent-amber"
+              className="h-4 w-4 accent-lime"
             />
             <span>Private repository</span>
           </label>
-          <label className="inline-flex min-h-11 items-center gap-2 text-sm text-cream-100">
+          <label className="inline-flex min-h-11 items-center gap-2 text-sm text-fg-soft">
             <input
               type="checkbox"
               checked={isVisible}
               onChange={(e) => setIsVisible(e.target.checked)}
-              className="h-4 w-4 accent-amber"
+              className="h-4 w-4 accent-lime"
             />
             <span>Visible on public site</span>
           </label>
-          <label className="inline-flex min-h-11 items-center gap-2 text-sm text-cream-100">
+          <label className="inline-flex min-h-11 items-center gap-2 text-sm text-fg-soft">
             <input
               type="checkbox"
               checked={isFeatured}
               onChange={(e) => setIsFeatured(e.target.checked)}
-              className="h-4 w-4 accent-amber"
+              className="h-4 w-4 accent-lime"
             />
             <span>Featured in hero</span>
           </label>

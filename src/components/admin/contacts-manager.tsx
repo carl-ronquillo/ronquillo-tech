@@ -37,11 +37,11 @@ export function ContactsManager({ contacts }: { contacts: Contacts }) {
 
   return (
     <form onSubmit={handleSubmit} className="space-y-6">
-      <div className="border-b border-cream-50/12 pb-4">
-        <h2 className="font-display text-xl font-light text-cream-50">
+      <div className="border-b border-fg/12 pb-4">
+        <h2 className="font-display text-xl font-light text-fg">
           Contacts
         </h2>
-        <p className="mt-1 text-sm text-haze">
+        <p className="mt-1 text-sm text-mute">
           Update public email, LinkedIn, and GitHub links.
         </p>
       </div>
