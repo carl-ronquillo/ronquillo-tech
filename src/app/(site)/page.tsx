@@ -31,6 +31,32 @@ export default async function HomePage() {
 
   const showExperience = settings.show_experience && experiences.length > 0;
   const showCertificates = settings.show_certificates && certificates.length > 0;
+  const currentExperience = showExperience
+    ? (experiences.find((e) => !e.is_placeholder && e.is_current) ??
+      experiences.find((e) => !e.is_placeholder) ??
+      null)
+    : null;
+
+  const aboutPillars = [
+    {
+      index: "01",
+      title: "Full-Stack Architecture",
+      description:
+        "Designing maintainable web applications across responsive frontends, backend services, relational databases, and real-time workflows.",
+    },
+    {
+      index: "02",
+      title: "Applied AI & Machine Learning",
+      description:
+        "Bringing predictive models, graph learning, and LLM APIs directly into usable product features instead of leaving them in isolated notebooks.",
+    },
+    {
+      index: "03",
+      title: "Team-First Delivery",
+      description:
+        "Collaborating closely from scoping to release, balancing clean architecture, practical constraints, and clear user experience.",
+    },
+  ];
 
   const githubCalendar = await getGithubContributions(contacts.github_url);
 
@@ -293,32 +319,91 @@ export default async function HomePage() {
               </SectionHeader>
             </Reveal>
 
-            <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-14">
-              <Reveal className="lg:col-span-7">
-                <p className="text-[clamp(1.5rem,2.8vw,2.5rem)] leading-[1.2] font-light tracking-[-0.02em] text-fg-soft">
-                  {profile.bio}
-                </p>
-              </Reveal>
+            <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-start lg:gap-10">
+              <div className="space-y-5 lg:col-span-7">
+                <Reveal>
+                  <p className="text-[clamp(1.35rem,2.4vw,2rem)] leading-[1.28] font-light tracking-[-0.015em] text-[#fff6ed]">
+                    I approach every project as an end-to-end system, connecting
+                    clean interfaces, dependable APIs, and applied AI into tools
+                    people actually rely on.
+                  </p>
+                </Reveal>
+
+                <div className="grid grid-cols-1 gap-4 pt-2">
+                  {aboutPillars.map((pillar, idx) => (
+                    <Reveal key={pillar.index} delay={(idx + 1) * 70}>
+                      <div className="glass glass-hover flex items-start gap-4 p-5 sm:gap-5 sm:p-6">
+                        <span className="mt-0.5 shrink-0 font-mono text-xs tracking-widest text-lime">
+                          {pillar.index}
+                        </span>
+                        <div className="min-w-0">
+                          <h3 className="text-base font-medium text-fg sm:text-lg">
+                            {pillar.title}
+                          </h3>
+                          <p className="mt-1.5 text-sm leading-relaxed text-fg-dim">
+                            {pillar.description}
+                          </p>
+                        </div>
+                      </div>
+                    </Reveal>
+                  ))}
+                </div>
+              </div>
 
               <Reveal delay={120} className="lg:col-span-5">
                 <div className="glass p-6 sm:p-8">
-                  <dl className="divide-y divide-fg/10 text-sm">
-                    <div className="flex flex-col gap-1 pb-4 sm:flex-row sm:items-baseline sm:justify-between sm:gap-6">
-                      <dt className="font-mono text-xs tracking-wider text-mute uppercase">
+                  <div className="flex items-center justify-between border-b border-fg/10 pb-4">
+                    <p className="eyebrow">Snapshot</p>
+                    <span className="font-mono text-[11px] tracking-widest text-mute uppercase">
+                      Profile
+                    </span>
+                  </div>
+
+                  <dl className="mt-2 divide-y divide-fg/10 text-sm">
+                    <div className="flex flex-col gap-1 py-4 sm:flex-row sm:items-baseline sm:justify-between sm:gap-6">
+                      <dt className="shrink-0 font-mono text-xs tracking-wider text-mute uppercase">
+                        Education
+                      </dt>
+                      <dd className="text-fg sm:text-right">
+                        <span className="block">BS Computer Science</span>
+                        <span className="mt-0.5 block text-xs text-mute">
+                          Pamantasan ng Lungsod ng Pasig
+                        </span>
+                      </dd>
+                    </div>
+
+                    {currentExperience && (
+                      <div className="flex flex-col gap-1 py-4 sm:flex-row sm:items-baseline sm:justify-between sm:gap-6">
+                        <dt className="shrink-0 font-mono text-xs tracking-wider text-mute uppercase">
+                          Current role
+                        </dt>
+                        <dd className="text-fg sm:text-right">
+                          <span className="block">{currentExperience.role}</span>
+                          <span className="mt-0.5 block text-xs text-mute">
+                            {currentExperience.company}
+                          </span>
+                        </dd>
+                      </div>
+                    )}
+
+                    <div className="flex flex-col gap-1 py-4 sm:flex-row sm:items-baseline sm:justify-between sm:gap-6">
+                      <dt className="shrink-0 font-mono text-xs tracking-wider text-mute uppercase">
+                        Focus
+                      </dt>
+                      <dd className="text-fg sm:text-right">
+                        Full-Stack Web &amp; Applied AI
+                      </dd>
+                    </div>
+
+                    <div className="flex flex-col gap-1 py-4 sm:flex-row sm:items-baseline sm:justify-between sm:gap-6">
+                      <dt className="shrink-0 font-mono text-xs tracking-wider text-mute uppercase">
                         Based in
                       </dt>
                       <dd className="text-fg sm:text-right">{profile.location}</dd>
                     </div>
-                    <div className="flex flex-col gap-1 py-4 sm:flex-row sm:items-baseline sm:justify-between sm:gap-6">
-                      <dt className="font-mono text-xs tracking-wider text-mute uppercase">
-                        Studying
-                      </dt>
-                      <dd className="text-fg sm:text-right">
-                        BS Computer Science, PLP
-                      </dd>
-                    </div>
+
                     <div className="flex flex-col gap-1 pt-4 sm:flex-row sm:items-baseline sm:justify-between sm:gap-6">
-                      <dt className="font-mono text-xs tracking-wider text-mute uppercase">
+                      <dt className="shrink-0 font-mono text-xs tracking-wider text-mute uppercase">
                         Email
                       </dt>
                       <dd className="sm:text-right">
