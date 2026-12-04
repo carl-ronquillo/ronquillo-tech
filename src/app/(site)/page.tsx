@@ -94,7 +94,7 @@ export default async function HomePage() {
           id="top"
           className="relative flex min-h-dvh flex-col justify-between gap-12 pt-28 pb-10 md:pt-36"
         >
-          <div className="site-container relative z-10 my-auto space-y-14">
+          <div className="site-container relative z-10 my-auto space-y-10 md:space-y-12">
             {/* Editorial Identity Header */}
             <div className="grid grid-cols-1 items-center gap-10 md:grid-cols-[minmax(0,1fr)_auto] md:gap-12 lg:gap-16">
               <div className="min-w-0">
@@ -217,12 +217,8 @@ export default async function HomePage() {
               </div>
             </div>
 
-            {/* Social Strip + Live 365-Day GitHub Contribution Graph */}
-            <GithubActivity calendar={githubCalendar} contacts={contacts} />
-          </div>
-
-          <div className="relative z-10 mt-auto">
-            <div className="site-container">
+            {/* Location + School Strip */}
+            <div>
               <div className="relative h-px w-full bg-fg/15" aria-hidden="true">
                 <span className="rule-grow absolute top-0 left-0 h-0.5 bg-lime" />
               </div>
@@ -231,6 +227,9 @@ export default async function HomePage() {
                 <p>BS Computer Science, PLP</p>
               </div>
             </div>
+
+            {/* Social Strip + Live 365-Day GitHub Contribution Graph */}
+            <GithubActivity calendar={githubCalendar} contacts={contacts} />
           </div>
         </section>
 
