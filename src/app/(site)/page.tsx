@@ -125,6 +125,10 @@ export default async function HomePage() {
           className="relative flex min-h-dvh items-center overflow-hidden pt-28 pb-32 md:pt-32"
         >
           <div aria-hidden="true" className="hero-glow" />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_62%_70%_at_24%_54%,rgba(5,8,5,0.62),transparent_74%)]"
+          />
 
           <div className="site-container relative z-10 grid w-full items-center gap-14 lg:grid-cols-12">
             <div className="lg:col-span-7">
