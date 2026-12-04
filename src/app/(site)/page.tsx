@@ -167,13 +167,51 @@ export default async function HomePage() {
                       />
                     </>
                   ) : (
-                    <span
+                    <div
                       role="img"
-                      aria-label="Carl Ronquillo monogram"
-                      className="grid h-full w-full place-items-center"
+                      aria-label={profile.photo_alt ?? profile.full_name}
+                      className="relative h-full w-full overflow-hidden bg-[radial-gradient(circle_at_50%_42%,rgba(122,184,36,0.22),rgba(15,27,9,0.94)_76%)]"
                     >
-                      <Logo size={72} />
-                    </span>
+                      <svg
+                        viewBox="0 0 320 400"
+                        fill="none"
+                        aria-hidden="true"
+                        focusable="false"
+                        className="h-full w-full"
+                      >
+                        <defs>
+                          <linearGradient
+                            id="hero-avatar-fill"
+                            x1="160"
+                            y1="150"
+                            x2="160"
+                            y2="400"
+                            gradientUnits="userSpaceOnUse"
+                          >
+                            <stop offset="0%" stopColor="rgba(164, 224, 52, 0.28)" />
+                            <stop offset="100%" stopColor="rgba(96, 150, 24, 0.16)" />
+                          </linearGradient>
+                        </defs>
+                        <circle
+                          cx="160"
+                          cy="208"
+                          r="46"
+                          fill="url(#hero-avatar-fill)"
+                          stroke="rgba(198, 255, 61, 0.58)"
+                          strokeWidth="1.75"
+                        />
+                        <path
+                          d="M44 402 A116 116 0 0 1 276 402 Z"
+                          fill="url(#hero-avatar-fill)"
+                          stroke="rgba(198, 255, 61, 0.58)"
+                          strokeWidth="1.75"
+                        />
+                      </svg>
+                      <div
+                        aria-hidden="true"
+                        className="pointer-events-none absolute inset-0 rounded-[20px] ring-1 ring-inset ring-lime/20"
+                      />
+                    </div>
                   )}
                 </div>
               </div>
@@ -630,9 +668,9 @@ export default async function HomePage() {
             <a
               href="#top"
               aria-label={`${profile.full_name}, home`}
-              className="inline-grid h-12 w-12 place-items-center rounded-full border border-fg/15 bg-glass transition-colors hover:border-lime/50"
+              className="inline-grid h-16 w-16 place-items-center rounded-full border border-fg/15 bg-glass transition-colors hover:border-lime/50"
             >
-              <Logo size={28} />
+              <Logo size={44} />
             </a>
             <p className="mt-5 max-w-xs text-sm leading-relaxed text-mute">
               {profile.headline}
