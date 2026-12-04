@@ -94,48 +94,87 @@ export default async function HomePage() {
           id="top"
           className="relative flex min-h-dvh flex-col justify-between gap-12 pt-28 pb-10 md:pt-36"
         >
-          <div className="site-container relative z-10 my-auto space-y-12">
+          <div className="site-container relative z-10 my-auto space-y-14">
             {/* Editorial Identity Header */}
-            <div className="space-y-8">
-              <div className="flex flex-col gap-6 sm:flex-row sm:items-center sm:gap-8">
-                <div className="story-ring h-24 w-24 shrink-0 rounded-full p-[3px] md:h-32 md:w-32">
-                  <div className="relative h-full w-full overflow-hidden rounded-full border-[3px] border-black bg-ink-800">
-                    {profilePhotoUrl ? (
+            <div className="grid grid-cols-1 items-center gap-10 md:grid-cols-[minmax(0,1fr)_auto] md:gap-12 lg:gap-16">
+              <div className="min-w-0">
+                <div className="inline-flex items-center gap-2.5 rounded-full border border-lime/25 bg-[#0c1409]/75 px-4 py-1.5 backdrop-blur-md">
+                  <span
+                    aria-hidden="true"
+                    className="h-1.5 w-1.5 rounded-full bg-lime shadow-[0_0_10px_rgba(198,255,61,0.9)]"
+                  />
+                  <span className="font-mono text-[11px] tracking-[0.2em] text-fg/85 uppercase">
+                    Open to opportunities
+                  </span>
+                </div>
+
+                <h1 className="mt-6 font-display text-[clamp(3.25rem,7.6vw,6.75rem)] leading-[0.95] font-normal tracking-[-0.01em] text-[#fff6ed]">
+                  <span className="block">Carl</span>
+                  <span className="em block">Ronquillo</span>
+                </h1>
+
+                <p className="mt-7 font-mono text-xs tracking-[0.26em] text-lime uppercase sm:text-[13px]">
+                  {profile.headline}
+                </p>
+
+                <p className="mt-4 max-w-lg text-[15px] leading-relaxed font-light text-fg-soft sm:text-[17px]">
+                  {profile.bio}
+                </p>
+              </div>
+
+              <div className="relative justify-self-center p-3 sm:p-3.5 md:justify-self-end">
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute -inset-6 -z-10 rounded-full bg-lime/[0.08] blur-3xl"
+                />
+
+                {/* Four lime viewfinder corner brackets */}
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute top-0 left-0 h-5 w-5 border-t-[1.5px] border-l-[1.5px] border-lime/80"
+                />
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute top-0 right-0 h-5 w-5 border-t-[1.5px] border-r-[1.5px] border-lime/80"
+                />
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute bottom-0 left-0 h-5 w-5 border-b-[1.5px] border-l-[1.5px] border-lime/80"
+                />
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute bottom-0 right-0 h-5 w-5 border-b-[1.5px] border-r-[1.5px] border-lime/80"
+                />
+
+                <div className="relative aspect-[4/5] w-60 overflow-hidden rounded-[20px] border border-lime/25 bg-[#0a1208] shadow-[0_24px_60px_-24px_rgba(0,0,0,0.9),0_0_40px_-18px_rgba(198,255,61,0.22)] sm:w-64 md:w-[250px] lg:w-[300px] xl:w-[330px]">
+                  {profilePhotoUrl ? (
+                    <>
                       <Image
                         src={profilePhotoUrl}
                         alt={profile.photo_alt ?? profile.full_name}
                         fill
-                        sizes="(max-width: 768px) 96px, 128px"
+                        sizes="(max-width: 640px) 240px, (max-width: 1024px) 260px, 330px"
                         priority
-                        className="object-cover"
+                        className="object-cover object-top"
                       />
-                    ) : (
-                      <span
-                        role="img"
-                        aria-label="Carl Ronquillo monogram"
-                        className="grid h-full w-full place-items-center"
-                      >
-                        <Logo size={56} />
-                      </span>
-                    )}
-                  </div>
-                </div>
-
-                <div>
-                  <h1 className="font-display text-[clamp(3.25rem,8.8vw,7.5rem)] leading-[0.94] font-normal tracking-[0.01em] text-[#fff6ed]">
-                    Carl <span className="em">Ronquillo</span>
-                  </h1>
-                </div>
-              </div>
-
-              <div className="border-t border-fg/12 pt-8">
-                <div className="max-w-2xl">
-                  <p className="text-xl leading-snug font-light text-fg-soft sm:text-2xl">
-                    {profile.headline}
-                  </p>
-                  <p className="mt-3 text-sm leading-relaxed font-light text-[#d1d5db] sm:text-base">
-                    {profile.bio}
-                  </p>
+                      <div
+                        aria-hidden="true"
+                        className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#050805]/55 via-transparent to-[#0c1a08]/15"
+                      />
+                      <div
+                        aria-hidden="true"
+                        className="pointer-events-none absolute inset-0 rounded-[20px] ring-1 ring-inset ring-lime/20"
+                      />
+                    </>
+                  ) : (
+                    <span
+                      role="img"
+                      aria-label="Carl Ronquillo monogram"
+                      className="grid h-full w-full place-items-center"
+                    >
+                      <Logo size={72} />
+                    </span>
+                  )}
                 </div>
               </div>
             </div>
