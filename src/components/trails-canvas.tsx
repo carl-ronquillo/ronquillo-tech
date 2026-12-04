@@ -3,27 +3,34 @@
 import { useEffect, useRef } from "react";
 
 const VERT = `
-attribute vec2 p;
+attribute vec2 a_pos;
+attribute vec2 a_uv;
+attribute float a_pinch;
+
+varying vec2 v_uv;
+varying float v_pinch;
+
 void main() {
-  gl_Position = vec4(p, 0.0, 1.0);
+  v_uv = a_uv;
+  v_pinch = a_pinch;
+  gl_Position = vec4(a_pos, 0.0, 1.0);
 }
 `;
 
 const FRAG = `
 precision mediump float;
 
-uniform vec2 u_res;
+varying vec2 v_uv;
+varying float v_pinch;
+
 uniform float u_time;
 uniform float u_intensity;
-uniform float u_angle;
-uniform float u_shift;
-uniform float u_wash;
+uniform float u_seed;
 uniform float u_detail;
-uniform float u_count;
 
 float hash(vec2 p) {
-  p = fract(p * vec2(123.34, 456.21));
-  p += dot(p, p + 45.32);
+  p = fract(p * vec2(127.1, 311.7));
+  p += dot(p, p + 34.23);
   return fract(p.x * p.y);
 }
 
@@ -38,173 +45,230 @@ float noise(vec2 p) {
   );
 }
 
-float fbm(vec2 p) {
-  float v = 0.0;
-  float a = 0.5;
-  for (int i = 0; i < 3; i++) {
-    v += a * noise(p);
-    p = p * 2.02 + vec2(1.7, 9.2);
-    a *= 0.5;
-  }
-  return v;
-}
-
-// Sinuous traveling wave / snake-like silk ribbon with fine luminous fibers.
-vec3 ribbon(vec2 p, float k, float t) {
-  float seed = k * 5.73;
-  float speed = 0.62 + 0.16 * k;
-
-  // Domain-warped slithering spine that continuously travels along p.x
-  float xTravel = p.x * (0.95 + 0.18 * k) - t * speed + seed;
-  float wave1 = 0.34 * sin(xTravel);
-  float wave2 = 0.16 * sin(xTravel * 1.95 + t * 0.42 + seed * 1.3);
-  float curl  = 0.28 * (fbm(vec2(p.x * 0.55 - t * 0.22 + seed, t * 0.16 + k * 1.4)) - 0.5);
-
-  float cy = (k - 1.5) * 0.34 + wave1 + wave2 + curl;
-
-  // Ribbon width breathes and pinches like folded silk as the wave moves
-  float w = 0.042 + 0.072 * (0.5 + 0.5 * sin(p.x * 0.9 - t * 0.52 + seed * 1.8));
-  float d = (p.y - cy) / w;
-  float ad = abs(d);
-
-  float core = exp(-d * d * 0.85);
-  float halo = exp(-ad * 0.24) * 0.11;
-
-  // Fine silky fiber streaks undulating along the moving ribbon
-  float fib = 0.0;
-  if (u_detail > 0.01) {
-    float strandPhase = d * 16.0 + 1.8 * sin(p.x * 1.4 - t * 0.85 + seed);
-    float f1 = pow(0.5 + 0.5 * sin(strandPhase), 3.0);
-    float f2 = noise(vec2(p.x * 2.2 - t * 0.9 + seed, d * 28.0));
-    fib = (f1 * 0.72 + smoothstep(0.42, 0.92, f2) * 0.68) * u_detail;
-  }
-
-  float body = core * (0.46 + 1.15 * fib) + halo;
-
-  vec3 lime  = vec3(0.776, 1.000, 0.239);
-  vec3 soft  = vec3(0.851, 1.000, 0.420);
-  vec3 green = vec3(0.184, 0.420, 0.070);
-  vec3 teal  = vec3(0.165, 0.560, 0.612);
-
-  float s = clamp(d * 0.30 + 0.5, 0.0, 1.0);
-  vec3 c = mix(teal, green, smoothstep(0.0, 0.34, s));
-  c = mix(c, lime, smoothstep(0.28, 0.62, s));
-  c = mix(c, soft, smoothstep(0.64, 0.95, s) * 0.65);
-
-  // Traveling luminous pulses sliding continuously down the ribbon
-  float pulse = 0.52 + 0.72 * (0.5 + 0.5 * sin(p.x * 1.15 - t * 1.05 + seed * 2.1));
-
-  return c * body * pulse;
-}
-
 void main() {
-  vec2 uv = gl_FragCoord.xy / u_res;
-  float aspect = u_res.x / max(u_res.y, 1.0);
+  // v_uv.x: 0..1 along ribbon length; v_uv.y: -1..1 across ribbon width
+  float u = v_uv.x;
+  float v = v_uv.y;
+  float av = abs(v);
 
-  vec2 p = (uv - 0.5) * vec2(aspect, 1.0) * 1.85;
-  float ca = cos(u_angle);
-  float sa = sin(u_angle);
-  p = mat2(ca, -sa, sa, ca) * p;
-  p.y += u_shift;
+  // Smooth fade at ribbon start/end so tips never clip harshly
+  float endFade = smoothstep(0.0, 0.09, u) * smoothstep(1.0, 0.91, u);
 
-  float t = u_time;
-  vec3 col = vec3(0.0);
+  // Soft volumetric glow + sharp central silk core
+  float aura = exp(-av * av * 2.8) * 0.24;
+  float core = exp(-av * av * 11.5) * (0.48 + 0.55 * v_pinch);
 
-  for (int i = 0; i < 4; i++) {
-    float fi = float(i);
-    float active = step(fi + 0.5, u_count);
-    col += ribbon(p + vec2(fi * 0.42, 0.0), fi, t) * (1.0 - 0.12 * fi) * active;
-  }
-  col *= u_intensity;
+  // Fine silky fiber-optic strands running along the flowing ribbon
+  float flow = u * 9.0 - u_time * 1.15 + u_seed;
+  float waveOffset = 0.65 * sin(flow * 1.3 + v * 3.0);
+  float strandCoord = v * 20.0 + waveOffset;
+  float s1 = pow(0.5 + 0.5 * sin(strandCoord * 3.14159), 4.0);
+  float s2 = pow(0.5 + 0.5 * sin(v * 44.0 - u_time * 0.8 + u * 6.0 + u_seed * 2.0), 5.0);
+  float streakNoise = smoothstep(0.32, 0.94, noise(vec2(u * 5.5 - u_time * 0.65 + u_seed, v * 14.0)));
 
-  // Tiny drifting light particles riding along the ribbons
+  float envelope = exp(-av * av * 3.6);
+  float fibers = (s1 * 0.65 + s2 * 0.55 + streakNoise * 0.55) * envelope * u_detail;
+
+  // Tiny shimmering light sparks drifting along the fibers
+  float spark = 0.0;
   if (u_detail > 0.5) {
-    vec2 g = p * vec2(13.0, 9.0) - vec2(t * 0.55, sin(t * 0.3) * 0.25);
-    vec2 gi = floor(g);
-    vec2 gf = fract(g) - 0.5;
-    float h = hash(gi);
-    vec2 off = (vec2(hash(gi + 7.1), hash(gi + 3.3)) - 0.5) * 0.55;
-    float dd = length(gf - off);
-    float tw = 0.45 + 0.55 * sin(t * 2.4 + h * 40.0);
-    float spark = (1.0 - smoothstep(0.0, 0.075, dd)) * step(0.80, h) * tw;
-    float lum = dot(col, vec3(0.33));
-    col += vec3(0.86, 1.0, 0.52) * spark * smoothstep(0.06, 0.42, lum) * 1.35 * u_intensity;
+    vec2 sg = vec2(u * 48.0 - u_time * 2.2 + u_seed * 7.0, v * 10.0);
+    vec2 si = floor(sg);
+    vec2 sf = fract(sg) - 0.5;
+    float h = hash(si);
+    float d = length(sf);
+    float tw = 0.4 + 0.6 * sin(u_time * 3.2 + h * 30.0);
+    spark = (1.0 - smoothstep(0.0, 0.14, d)) * step(0.86, h) * tw * envelope * 1.1;
   }
 
-  // Lime ambient wash rising from bottom on the contact section
-  float washAmt = u_wash * smoothstep(0.0, 1.0, 1.0 - uv.y);
-  col += vec3(0.776, 1.0, 0.239) * 0.16 * washAmt * (0.6 + 0.4 * fbm(p * 1.1 - t * 0.18));
+  // Relay palette: subtle teal edge -> forest green -> neon lime -> luminous yellow-lime core
+  vec3 teal  = vec3(0.165, 0.560, 0.612);
+  vec3 green = vec3(0.184, 0.420, 0.070);
+  vec3 lime  = vec3(0.776, 1.000, 0.239);
+  vec3 hot   = vec3(0.920, 1.000, 0.620);
 
-  // Soft filmic tone-map + dark vignette so foreground content stays legible
-  col = 1.0 - exp(-col * 1.2);
-  float vig = 1.0 - smoothstep(0.32, 1.28, length((uv - 0.5) * vec2(aspect * 0.78, 1.0)));
-  col *= 0.32 + 0.68 * vig;
+  // Asymmetric color transition across ribbon width (like light catching folded silk)
+  float tint = clamp(v * 0.48 + 0.5, 0.0, 1.0);
+  vec3 col = mix(teal, green, smoothstep(0.0, 0.34, tint));
+  col = mix(col, lime, smoothstep(0.28, 0.68, tint));
+  col = mix(col, hot, smoothstep(0.58, 0.95, core + fibers * 0.45) * (0.45 + 0.4 * v_pinch));
 
-  vec3 base = vec3(0.0196, 0.0314, 0.0196);
-  vec3 outc = base + col;
-  outc += (hash(gl_FragCoord.xy + fract(t) * 37.0) - 0.5) / 255.0;
-  gl_FragColor = vec4(outc, 1.0);
+  // Gentle traveling luminance wave along the spine
+  float flowLight = 0.68 + 0.42 * (0.5 + 0.5 * sin(u * 7.5 - u_time * 1.45 + u_seed * 3.0));
+
+  float alpha = (aura + core + fibers * 0.85 + spark) * endFade * flowLight * u_intensity;
+  gl_FragColor = vec4(col * alpha, alpha);
 }
 `;
 
 interface Preset {
   intensity: number;
-  angle: number;
-  shift: number;
-  wash: number;
+  spread: number;
+  yShift: number;
 }
 
-// Sections declare data-trails="<name>"; the shader eases toward that preset.
 const PRESETS: Record<string, Preset> = {
-  hero: { intensity: 0.92, angle: -0.34, shift: 0.0, wash: 0 },
-  work: { intensity: 0.46, angle: -0.14, shift: 0.14, wash: 0 },
-  calm: { intensity: 0.34, angle: 0.22, shift: -0.08, wash: 0 },
-  contact: { intensity: 1.28, angle: -0.5, shift: 0.04, wash: 1 },
+  hero: { intensity: 0.9, spread: 1.0, yShift: 0.0 },
+  work: { intensity: 0.48, spread: 0.95, yShift: -0.08 },
+  calm: { intensity: 0.38, spread: 0.9, yShift: 0.06 },
+  contact: { intensity: 1.15, spread: 1.08, yShift: -0.04 },
 };
 
-type UniformName =
-  | "u_res"
-  | "u_time"
-  | "u_intensity"
-  | "u_angle"
-  | "u_shift"
-  | "u_wash"
-  | "u_detail"
-  | "u_count";
+interface RibbonSpec {
+  seed: number;
+  baseWidth: number;
+  speed: number;
+  phase: number;
+  /** Parametric spine point (x, y) in NDC [-1.35..1.35] so ribbons coil & slither across screen */
+  spine: (u: number, t: number, scroll: number, yShift: number) => [number, number];
+}
 
-const UNIFORMS: UniformName[] = [
-  "u_res",
-  "u_time",
-  "u_intensity",
-  "u_angle",
-  "u_shift",
-  "u_wash",
-  "u_detail",
-  "u_count",
+// 3 distinct sweeping, coiling snake-like silk ribbons extending past viewport edges
+const RIBBONS: RibbonSpec[] = [
+  {
+    // Main hero diagonal S-coil ribbon (top-left -> sweeping S-loop -> bottom-right)
+    seed: 1.3,
+    baseWidth: 0.34,
+    speed: 0.85,
+    phase: 0.0,
+    spine: (u, t, scroll, yShift) => {
+      const s = u * 2.0 - 1.0; // -1..1
+      const travel = u * 5.2 - t * 0.95;
+      const x =
+        s * 1.28 +
+        0.26 * Math.sin(u * 4.4 - t * 0.68) +
+        0.11 * Math.cos(travel * 1.45 + 0.8);
+      const y =
+        -s * 0.58 +
+        yShift +
+        0.34 * Math.sin(travel) +
+        0.15 * Math.sin(u * 8.2 - t * 1.35 + 1.2) +
+        Math.sin(scroll * 0.8 + u * 2.0) * 0.08;
+      return [x, y];
+    },
+  },
+  {
+    // Secondary lower-to-upper counter-flowing ribbon creating dramatic overlapping coils
+    seed: 4.7,
+    baseWidth: 0.28,
+    speed: 0.72,
+    phase: 2.1,
+    spine: (u, t, scroll, yShift) => {
+      const s = u * 2.0 - 1.0;
+      const travel = u * 4.8 - t * 0.78 + 2.1;
+      const x =
+        s * 1.32 +
+        0.24 * Math.cos(u * 3.9 - t * 0.56 + 1.4) +
+        0.10 * Math.sin(travel * 1.6);
+      const y =
+        0.46 * Math.sin(s * 2.1 - t * 0.42) +
+        yShift -
+        0.18 +
+        0.26 * Math.sin(travel) +
+        0.12 * Math.cos(u * 7.4 - t * 1.15) -
+        Math.cos(scroll * 0.7 + u * 2.2) * 0.07;
+      return [x, y];
+    },
+  },
+  {
+    // Accent upper-right sweeping tail ribbon
+    seed: 8.9,
+    baseWidth: 0.22,
+    speed: 1.05,
+    phase: 4.3,
+    spine: (u, t, scroll, yShift) => {
+      const s = u * 2.0 - 1.0;
+      const travel = u * 5.8 - t * 1.08 + 4.3;
+      const x =
+        s * 1.25 +
+        0.22 * Math.sin(u * 5.0 - t * 0.82 + 2.7);
+      const y =
+        0.28 -
+        s * 0.34 +
+        yShift +
+        0.28 * Math.cos(travel) +
+        0.13 * Math.sin(u * 9.0 - t * 1.55) +
+        Math.sin(scroll * 0.9 - u * 1.8) * 0.06;
+      return [x, y];
+    },
+  },
 ];
 
-interface GlState {
-  program: WebGLProgram;
-  buffer: WebGLBuffer;
-  posLoc: number;
-  loc: Record<UniformName, WebGLUniformLocation | null>;
+/**
+ * Computes extruded triangle-strip vertices for a 3D-twisted parametric ribbon.
+ * Each vertex has 5 floats: (x, y, u, v, pinch).
+ */
+function buildRibbonGeometry(
+  spec: RibbonSpec,
+  segments: number,
+  t: number,
+  scroll: number,
+  yShift: number,
+  aspect: number,
+  out: Float32Array
+) {
+  const ptsX = new Float32Array(segments + 1);
+  const ptsY = new Float32Array(segments + 1);
+
+  for (let i = 0; i <= segments; i++) {
+    const u = i / segments;
+    const [x, y] = spec.spine(u, t, scroll, yShift);
+    ptsX[i] = x;
+    ptsY[i] = y;
+  }
+
+  let idx = 0;
+  for (let i = 0; i <= segments; i++) {
+    const u = i / segments;
+    const iPrev = Math.max(0, i - 1);
+    const iNext = Math.min(segments, i + 1);
+
+    // Compute screen-aspect-corrected tangent & perpendicular normal
+    const dx = (ptsX[iNext]! - ptsX[iPrev]!) * aspect;
+    const dy = ptsY[iNext]! - ptsY[iPrev]!;
+    const len = Math.hypot(dx, dy) || 1;
+    const nx = (-dy / len) / aspect;
+    const ny = dx / len;
+
+    // 3D twist factor: ribbon pinches narrow (bright) and fans wide (silky strands) as wave travels
+    const twistWave = Math.sin(u * 5.6 - t * 1.05 + spec.phase);
+    const halfW = spec.baseWidth * (0.34 + 0.66 * (0.5 + 0.5 * twistWave));
+    const pinch = 1.0 - (0.5 + 0.5 * twistWave);
+
+    const cx = ptsX[i]!;
+    const cy = ptsY[i]!;
+
+    // Left edge (v = -1)
+    out[idx++] = cx - nx * halfW;
+    out[idx++] = cy - ny * halfW;
+    out[idx++] = u;
+    out[idx++] = -1;
+    out[idx++] = pinch;
+
+    // Right edge (v = +1)
+    out[idx++] = cx + nx * halfW;
+    out[idx++] = cy + ny * halfW;
+    out[idx++] = u;
+    out[idx++] = 1;
+    out[idx++] = pinch;
+  }
 }
 
 /**
- * Software 2D Canvas snake-wave ribbon fallback if WebGL is unavailable or
- * blocklisted on the user's GPU. Keeps continuous sinuous motion alive.
+ * Software 2D Canvas parametric multi-strand silk ribbon fallback
+ * (runs only if WebGL is unavailable or blocklisted).
  */
 function startCanvas2DFallback(
   canvas: HTMLCanvasElement,
   isMobile: boolean,
-  getPreset: () => { current: Preset; scrollOffset: number; dt: number; time: number }
+  getFrameState: () => { current: Preset; scrollOffset: number; time: number }
 ): () => void {
   const ctx = canvas.getContext("2d");
   if (!ctx) return () => {};
 
   const resize = () => {
     const dpr = Math.min(window.devicePixelRatio || 1, isMobile ? 1 : 1.25);
-    const scale = isMobile ? 0.6 : 0.85;
+    const scale = isMobile ? 0.65 : 0.85;
     canvas.width = Math.max(2, Math.round(window.innerWidth * dpr * scale));
     canvas.height = Math.max(2, Math.round(window.innerHeight * dpr * scale));
   };
@@ -214,11 +278,9 @@ function startCanvas2DFallback(
   let tabVisible = !document.hidden;
   let shown = false;
 
-  const ribbonConfigs = [
-    { baseY: 0.34, amp1: 0.16, amp2: 0.07, freq: 2.8, speed: 0.78, phase: 0.2, strands: isMobile ? 6 : 11 },
-    { baseY: 0.58, amp1: 0.18, amp2: 0.08, freq: 2.3, speed: 0.62, phase: 2.4, strands: isMobile ? 5 : 9 },
-    { baseY: 0.74, amp1: 0.13, amp2: 0.06, freq: 3.1, speed: 0.92, phase: 4.5, strands: isMobile ? 4 : 7 },
-  ];
+  const activeRibbons = isMobile ? RIBBONS.slice(0, 2) : RIBBONS;
+  const steps = isMobile ? 42 : 64;
+  const strands = isMobile ? 8 : 14;
 
   const draw = () => {
     if (!tabVisible) {
@@ -227,9 +289,10 @@ function startCanvas2DFallback(
     }
     raf = requestAnimationFrame(draw);
 
-    const { current, scrollOffset, time } = getPreset();
+    const { current, scrollOffset, time } = getFrameState();
     const w = canvas.width;
     const h = canvas.height;
+    const aspect = w / Math.max(1, h);
 
     ctx.globalCompositeOperation = "source-over";
     ctx.fillStyle = "#050805";
@@ -238,71 +301,60 @@ function startCanvas2DFallback(
     ctx.save();
     ctx.globalCompositeOperation = "lighter";
 
-    const grad = ctx.createLinearGradient(0, 0, w, h * 0.7);
+    const grad = ctx.createLinearGradient(0, 0, w, h);
     grad.addColorStop(0, "rgba(42, 143, 156, 0.9)");
     grad.addColorStop(0.32, "rgba(47, 107, 18, 0.95)");
     grad.addColorStop(0.65, "rgba(198, 255, 61, 1)");
     grad.addColorStop(1, "rgba(217, 255, 107, 0.9)");
 
-    const steps = isMobile ? 36 : 56;
-    const intensity = current.intensity;
+    for (const spec of activeRibbons) {
+      const spinePts: [number, number][] = [];
+      for (let i = 0; i <= steps; i++) {
+        spinePts.push(spec.spine(i / steps, time, scrollOffset, current.yShift));
+      }
 
-    for (const rc of ribbonConfigs) {
-      for (let s = 0; s < rc.strands; s++) {
-        const norm = rc.strands > 1 ? s / (rc.strands - 1) - 0.5 : 0;
-        const isCenter = Math.abs(norm) < 0.16;
+      for (let s = 0; s < strands; s++) {
+        const v = strands > 1 ? (s / (strands - 1)) * 2 - 1 : 0;
+        const isCore = Math.abs(v) < 0.22;
 
         ctx.beginPath();
         for (let i = 0; i <= steps; i++) {
           const u = i / steps;
-          const x = (u - 0.05) * w * 1.1;
-          const travel = u * rc.freq * Math.PI - time * rc.speed + rc.phase;
-          const pinch = 0.55 + 0.45 * Math.sin(u * 4.0 - time * 0.55 + rc.phase);
-          const spread = norm * h * 0.11 * pinch;
-          const ripple = Math.sin(travel * 1.8 + norm * 5.0) * h * 0.012;
-          const y =
-            (rc.baseY + scrollOffset * 0.15) * h +
-            Math.sin(travel) * h * rc.amp1 +
-            Math.sin(travel * 1.85 + time * 0.45) * h * rc.amp2 +
-            spread +
-            ripple;
+          const [cx, cy] = spinePts[i]!;
+          const [px, py] = spinePts[Math.max(0, i - 1)]!;
+          const [nx2, ny2] = spinePts[Math.min(steps, i + 1)]!;
+          const dx = (nx2 - px) * aspect;
+          const dy = ny2 - py;
+          const len = Math.hypot(dx, dy) || 1;
+          const nx = (-dy / len) / aspect;
+          const ny = dx / len;
 
-          if (i === 0) ctx.moveTo(x, y);
-          else ctx.lineTo(x, y);
+          const twist = 0.34 + 0.66 * (0.5 + 0.5 * Math.sin(u * 5.6 - time * 1.05 + spec.phase));
+          const offset = v * spec.baseWidth * twist;
+          const sx = ((cx + nx * offset) * 0.5 + 0.5) * w;
+          const sy = (0.5 - (cy + ny * offset) * 0.5) * h;
+          if (i === 0) ctx.moveTo(sx, sy);
+          else ctx.lineTo(sx, sy);
         }
 
         ctx.strokeStyle = grad;
-        if (isCenter) {
-          ctx.lineWidth = Math.max(1.5, h * 0.014);
-          ctx.globalAlpha = Math.min(0.18, 0.14 * intensity);
+        if (isCore) {
+          ctx.lineWidth = Math.max(2, h * 0.015);
+          ctx.globalAlpha = Math.min(0.16, 0.12 * current.intensity);
           ctx.stroke();
 
-          ctx.lineWidth = Math.max(1.2, h * 0.003);
-          ctx.globalAlpha = Math.min(0.62, 0.48 * intensity);
+          ctx.lineWidth = Math.max(1.1, h * 0.0026);
+          ctx.globalAlpha = Math.min(0.6, 0.45 * current.intensity);
           ctx.stroke();
         } else {
-          ctx.lineWidth = Math.max(0.8, h * 0.0014);
-          ctx.globalAlpha = Math.min(0.35, 0.24 * intensity * (1 - Math.abs(norm)));
+          ctx.lineWidth = Math.max(0.75, h * 0.0014);
+          ctx.globalAlpha = Math.min(0.32, 0.24 * current.intensity * (1 - Math.abs(v) * 0.65));
           ctx.stroke();
         }
       }
     }
 
     ctx.restore();
-
-    // Soft dark vignette for contrast
-    const vig = ctx.createRadialGradient(
-      w * 0.5,
-      h * 0.46,
-      h * 0.18,
-      w * 0.5,
-      h * 0.5,
-      Math.max(w, h) * 0.72
-    );
-    vig.addColorStop(0, "rgba(5, 8, 5, 0)");
-    vig.addColorStop(1, "rgba(5, 8, 5, 0.78)");
-    ctx.fillStyle = vig;
-    ctx.fillRect(0, 0, w, h);
 
     if (!shown) {
       shown = true;
@@ -359,11 +411,10 @@ export function TrailsCanvas() {
       (nav.deviceMemory ?? 8) <= 4;
     const targetFps = lowPower ? 30 : 60;
     const dprCap = isMobile ? 1 : 1.5;
-    const ribbonCount = isMobile ? 3 : 4;
-    const detail = isMobile ? 0.55 : 1.0;
-    let scale = isMobile ? 0.55 : 0.78;
+    const detail = isMobile ? 0.65 : 1.0;
+    const segments = isMobile ? 64 : 96;
+    const activeRibbons = isMobile ? RIBBONS.slice(0, 2) : RIBBONS;
 
-    // Shared scroll choreography state
     const current: Preset = { ...PRESETS.hero! };
     let target: Preset = PRESETS.hero!;
     let scrollOffset = 0;
@@ -380,8 +431,7 @@ export function TrailsCanvas() {
           break;
         }
       }
-      scrollTarget =
-        (window.scrollY / Math.max(1, window.innerHeight)) * 0.2;
+      scrollTarget = window.scrollY / Math.max(1, window.innerHeight);
     };
 
     let scrollRaf = 0;
@@ -401,14 +451,13 @@ export function TrailsCanvas() {
       const now = performance.now();
       const dt = Math.min((now - lastTick) / 1000, 0.1);
       lastTick = now;
-      const k = 1 - Math.exp(-dt * 2.6);
+      const k = 1 - Math.exp(-dt * 2.8);
       current.intensity += (target.intensity - current.intensity) * k;
-      current.angle += (target.angle - current.angle) * k;
-      current.shift += (target.shift - current.shift) * k;
-      current.wash += (target.wash - current.wash) * k;
+      current.spread += (target.spread - current.spread) * k;
+      current.yShift += (target.yShift - current.yShift) * k;
       scrollOffset += (scrollTarget - scrollOffset) * (1 - Math.exp(-dt * 3.5));
       timeAcc += dt;
-      return { current, scrollOffset, dt, time: timeAcc };
+      return { current, scrollOffset, time: timeAcc };
     };
 
     const launch2D = () => {
@@ -426,57 +475,57 @@ export function TrailsCanvas() {
 
     const gl = canvas.getContext("webgl", {
       alpha: false,
-      antialias: false,
+      antialias: true,
       depth: false,
       stencil: false,
     });
+    if (!gl) return launch2D();
 
-    if (!gl) {
-      return launch2D();
-    }
+    const compile = (type: number, src: string) => {
+      const sh = gl.createShader(type);
+      if (!sh) return null;
+      gl.shaderSource(sh, src);
+      gl.compileShader(sh);
+      if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) {
+        gl.deleteShader(sh);
+        return null;
+      }
+      return sh;
+    };
 
-    const build = (): GlState | null => {
-      const compile = (type: number, src: string) => {
-        const sh = gl.createShader(type);
-        if (!sh) return null;
-        gl.shaderSource(sh, src);
-        gl.compileShader(sh);
-        if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) {
-          gl.deleteShader(sh);
-          return null;
-        }
-        return sh;
-      };
+    const buildProgram = () => {
       const vs = compile(gl.VERTEX_SHADER, VERT);
       const fs = compile(gl.FRAGMENT_SHADER, FRAG);
       if (!vs || !fs) return null;
+      const prog = gl.createProgram();
+      if (!prog) return null;
+      gl.attachShader(prog, vs);
+      gl.attachShader(prog, fs);
+      gl.linkProgram(prog);
+      if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return null;
 
-      const program = gl.createProgram();
-      if (!program) return null;
-      gl.attachShader(program, vs);
-      gl.attachShader(program, fs);
-      gl.linkProgram(program);
-      if (!gl.getProgramParameter(program, gl.LINK_STATUS)) return null;
+      const buf = gl.createBuffer();
+      if (!buf) return null;
 
-      const buffer = gl.createBuffer();
-      if (!buffer) return null;
-      gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
-      gl.bufferData(
-        gl.ARRAY_BUFFER,
-        new Float32Array([-1, -1, 3, -1, -1, 3]),
-        gl.STATIC_DRAW
-      );
-
-      const loc = {} as Record<UniformName, WebGLUniformLocation | null>;
-      for (const name of UNIFORMS) loc[name] = gl.getUniformLocation(program, name);
-
-      return { program, buffer, posLoc: gl.getAttribLocation(program, "p"), loc };
+      return {
+        prog,
+        buf,
+        aPos: gl.getAttribLocation(prog, "a_pos"),
+        aUv: gl.getAttribLocation(prog, "a_uv"),
+        aPinch: gl.getAttribLocation(prog, "a_pinch"),
+        uTime: gl.getUniformLocation(prog, "u_time"),
+        uIntensity: gl.getUniformLocation(prog, "u_intensity"),
+        uSeed: gl.getUniformLocation(prog, "u_seed"),
+        uDetail: gl.getUniformLocation(prog, "u_detail"),
+      };
     };
 
-    let state: GlState | null = build();
-    if (!state) {
-      return launch2D();
-    }
+    let state = buildProgram();
+    if (!state) return launch2D();
+
+    const vertexCount = (segments + 1) * 2;
+    const verts = new Float32Array(vertexCount * 5);
+    const stride = 5 * 4;
 
     let cssW = 0;
     let cssH = 0;
@@ -489,18 +538,15 @@ export function TrailsCanvas() {
       cssW = w;
       cssH = h;
       const dpr = Math.min(window.devicePixelRatio || 1, dprCap);
-      const pw = Math.max(2, Math.round(w * dpr * scale));
-      const ph = Math.max(2, Math.round(h * dpr * scale));
-      canvas.width = pw;
-      canvas.height = ph;
-      gl.viewport(0, 0, pw, ph);
+      const scale = isMobile ? 0.75 : 1.0;
+      canvas.width = Math.max(2, Math.round(w * dpr * scale));
+      canvas.height = Math.max(2, Math.round(h * dpr * scale));
+      gl.viewport(0, 0, canvas.width, canvas.height);
     };
     resize(true);
 
     let raf = 0;
     let lastDraw = 0;
-    let sampleMs = 0;
-    let samples = 0;
     let shown = false;
     let tabVisible = !document.hidden;
     let reduced = false;
@@ -515,40 +561,50 @@ export function TrailsCanvas() {
       const frameMs = shown ? Math.min(now - lastDraw, 100) : 16;
       lastDraw = now;
 
-      sampleMs += frameMs;
-      samples += 1;
-      if (samples >= 45) {
-        const avg = sampleMs / samples;
-        sampleMs = 0;
-        samples = 0;
-        if (avg > (1000 / targetFps) * 1.5 && scale > 0.45) {
-          scale = Math.max(0.45, scale * 0.82);
-          resize(true);
-        }
-      }
-
       const dt = frameMs / 1000;
-      const k = 1 - Math.exp(-dt * 2.6);
+      const k = 1 - Math.exp(-dt * 2.8);
       current.intensity += (target.intensity - current.intensity) * k;
-      current.angle += (target.angle - current.angle) * k;
-      current.shift += (target.shift - current.shift) * k;
-      current.wash += (target.wash - current.wash) * k;
+      current.spread += (target.spread - current.spread) * k;
+      current.yShift += (target.yShift - current.yShift) * k;
       scrollOffset += (scrollTarget - scrollOffset) * (1 - Math.exp(-dt * 3.5));
       timeAcc += dt;
 
-      gl.useProgram(st.program);
-      gl.bindBuffer(gl.ARRAY_BUFFER, st.buffer);
-      gl.enableVertexAttribArray(st.posLoc);
-      gl.vertexAttribPointer(st.posLoc, 2, gl.FLOAT, false, 0, 0);
-      gl.uniform2f(st.loc.u_res, canvas.width, canvas.height);
-      gl.uniform1f(st.loc.u_time, timeAcc);
-      gl.uniform1f(st.loc.u_intensity, current.intensity);
-      gl.uniform1f(st.loc.u_angle, current.angle);
-      gl.uniform1f(st.loc.u_shift, current.shift + scrollOffset);
-      gl.uniform1f(st.loc.u_wash, current.wash);
-      gl.uniform1f(st.loc.u_detail, detail);
-      gl.uniform1f(st.loc.u_count, ribbonCount);
-      gl.drawArrays(gl.TRIANGLES, 0, 3);
+      // Clear to near-black #050805 and enable additive luminous silk blending
+      gl.clearColor(0.0196, 0.0314, 0.0196, 1.0);
+      gl.clear(gl.COLOR_BUFFER_BIT);
+      gl.enable(gl.BLEND);
+      gl.blendFunc(gl.ONE, gl.ONE);
+
+      gl.useProgram(st.prog);
+      gl.bindBuffer(gl.ARRAY_BUFFER, st.buf);
+      gl.enableVertexAttribArray(st.aPos);
+      gl.vertexAttribPointer(st.aPos, 2, gl.FLOAT, false, stride, 0);
+      gl.enableVertexAttribArray(st.aUv);
+      gl.vertexAttribPointer(st.aUv, 2, gl.FLOAT, false, stride, 2 * 4);
+      gl.enableVertexAttribArray(st.aPinch);
+      gl.vertexAttribPointer(st.aPinch, 1, gl.FLOAT, false, stride, 4 * 4);
+
+      gl.uniform1f(st.uTime, timeAcc);
+      gl.uniform1f(st.uDetail, detail);
+
+      const aspect = canvas.width / Math.max(1, canvas.height);
+
+      for (let r = 0; r < activeRibbons.length; r++) {
+        const spec = activeRibbons[r]!;
+        buildRibbonGeometry(
+          spec,
+          segments,
+          timeAcc,
+          scrollOffset,
+          current.yShift,
+          aspect,
+          verts
+        );
+        gl.bufferData(gl.ARRAY_BUFFER, verts, gl.DYNAMIC_DRAW);
+        gl.uniform1f(st.uSeed, spec.seed);
+        gl.uniform1f(st.uIntensity, current.intensity * (1 - r * 0.14));
+        gl.drawArrays(gl.TRIANGLE_STRIP, 0, vertexCount);
+      }
 
       if (!shown) {
         shown = true;
@@ -591,7 +647,7 @@ export function TrailsCanvas() {
       canvas.style.opacity = "0";
     };
     const onRestored = () => {
-      state = build();
+      state = buildProgram();
       if (state) {
         resize(true);
         sync();
@@ -616,8 +672,8 @@ export function TrailsCanvas() {
       canvas.removeEventListener("webglcontextlost", onLost);
       canvas.removeEventListener("webglcontextrestored", onRestored);
       if (state) {
-        gl.deleteBuffer(state.buffer);
-        gl.deleteProgram(state.program);
+        gl.deleteBuffer(state.buf);
+        gl.deleteProgram(state.prog);
       }
       canvas.remove();
     };

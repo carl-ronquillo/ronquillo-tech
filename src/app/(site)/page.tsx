@@ -227,16 +227,6 @@ export default async function HomePage() {
               <div className="flex flex-wrap items-center justify-between gap-x-8 gap-y-2 pt-4 font-mono text-xs text-fg-soft">
                 <p>{profile.location}</p>
                 <p>BS Computer Science, PLP</p>
-                <a
-                  href="#work"
-                  className="hidden items-center gap-3 text-mute transition-colors hover:text-fg sm:inline-flex"
-                  aria-label="Scroll to work"
-                >
-                  <span>Scroll</span>
-                  <span className="relative block h-8 w-px overflow-hidden bg-fg/20">
-                    <span className="scroll-cue-line absolute inset-0 bg-lime" />
-                  </span>
-                </a>
               </div>
             </div>
           </div>
