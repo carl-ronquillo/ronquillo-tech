@@ -24,18 +24,27 @@ const LEVEL_CLASSES: Record<0 | 1 | 2 | 3 | 4, string> = {
 interface GithubActivityProps {
   calendar: GithubContributionCalendar | null;
   contacts: Pick<Contacts, "email" | "linkedin_url" | "github_url">;
+  embedded?: boolean;
 }
 
-export function GithubActivity({ calendar, contacts }: GithubActivityProps) {
+export function GithubActivity({
+  calendar,
+  contacts,
+  embedded = false,
+}: GithubActivityProps) {
   const [hoveredDay, setHoveredDay] = useState<ContributionDay | null>(null);
 
   const iconBtnClass =
     "inline-grid h-11 w-11 place-items-center rounded-xl border border-fg/12 bg-ink-950/80 text-fg-soft transition-all duration-250 hover:-translate-y-0.5 hover:border-lime/55 hover:text-lime hover:shadow-[0_0_22px_-6px_rgba(198,255,61,0.5)]";
 
   return (
-    <div className="glass overflow-hidden">
+    <div
+      className={
+        embedded ? "border-t border-fg/10 bg-ink-950/35" : "glass overflow-hidden"
+      }
+    >
       {/* Top Row: Square Social Icon Buttons + GitHub Handle */}
-      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-fg/10 px-5 py-4 sm:px-7">
+      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-fg/10 px-6 py-4 sm:px-8 lg:px-10">
         <div className="flex flex-wrap items-center gap-2.5">
           <a
             href={contacts.github_url}
@@ -95,9 +104,12 @@ export function GithubActivity({ calendar, contacts }: GithubActivityProps) {
       </div>
 
       {/* Contribution Graph Body */}
-      <div className="px-5 py-5 sm:px-7 sm:py-6">
+      <div className="px-6 py-5 sm:px-8 sm:py-6 lg:px-10">
         {calendar && calendar.weeks.length > 0 ? (
           <>
+            <p className="mb-2 font-mono text-[10px] tracking-wider text-mute uppercase md:hidden">
+              Swipe graph horizontally →
+            </p>
             <div className="overflow-x-auto pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
               <div className="min-w-[660px]">
                 {/* Month Labels Row */}

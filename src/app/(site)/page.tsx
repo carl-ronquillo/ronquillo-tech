@@ -88,89 +88,97 @@ export default async function HomePage() {
     <>
       <main id="main-content" className="flex-1">
         {/* ================================================================
-            HERO
+            HERO (Unified Pro Developer Profile + Live GitHub Activity)
            ================================================================ */}
         <section
           id="top"
-          className="relative flex min-h-dvh flex-col justify-center gap-12 pt-28 pb-16 md:pt-36 md:pb-20"
+          className="relative flex min-h-dvh flex-col justify-center pt-24 pb-12 sm:pt-28 sm:pb-16"
         >
-          <div className="site-container relative z-10 space-y-12">
-            {/* Editorial Identity Header */}
-            <div className="space-y-8">
-              <div className="flex flex-col gap-6 sm:flex-row sm:items-center sm:gap-8">
-                <div className="story-ring h-24 w-24 shrink-0 rounded-full p-[3px] md:h-32 md:w-32">
-                  <div className="relative h-full w-full overflow-hidden rounded-full border-[3px] border-black bg-ink-800">
-                    {profilePhotoUrl ? (
-                      <Image
-                        src={profilePhotoUrl}
-                        alt={profile.photo_alt ?? profile.full_name}
-                        fill
-                        sizes="(max-width: 768px) 96px, 128px"
-                        priority
-                        className="object-cover"
-                      />
-                    ) : (
-                      <span
-                        role="img"
-                        aria-label="Carl Ronquillo monogram"
-                        className="grid h-full w-full place-items-center"
+          <div className="site-container relative z-10">
+            <div className="glass overflow-hidden">
+              {/* Top Profile Header */}
+              <div className="p-6 sm:p-8 lg:p-10">
+                <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
+                  <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:gap-6">
+                    <div className="story-ring h-20 w-20 shrink-0 rounded-full p-[3px] sm:h-24 sm:w-24">
+                      <div className="relative h-full w-full overflow-hidden rounded-full border-[3px] border-ink-950 bg-ink-800">
+                        {profilePhotoUrl ? (
+                          <Image
+                            src={profilePhotoUrl}
+                            alt={profile.photo_alt ?? profile.full_name}
+                            fill
+                            sizes="(max-width: 640px) 80px, 96px"
+                            priority
+                            className="object-cover"
+                          />
+                        ) : (
+                          <span
+                            role="img"
+                            aria-label="Carl Ronquillo monogram"
+                            className="grid h-full w-full place-items-center"
+                          >
+                            <Logo size={46} />
+                          </span>
+                        )}
+                      </div>
+                    </div>
+
+                    <div className="min-w-0">
+                      <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 font-mono text-[11px] tracking-[0.14em] text-lime uppercase">
+                        <span className="h-1.5 w-1.5 rounded-full bg-lime shadow-[0_0_10px_rgba(198,255,61,0.85)]" />
+                        <span>{profile.headline}</span>
+                      </div>
+
+                      <h1 className="mt-2 font-display text-[clamp(2.4rem,5.2vw,4.5rem)] leading-[1.02] font-normal tracking-[0.01em] text-[#fff6ed]">
+                        Carl <span className="em">Ronquillo</span>
+                      </h1>
+
+                      <p className="mt-2.5 flex flex-wrap items-center gap-x-2 gap-y-1 font-mono text-xs text-fg-soft/85">
+                        <span>{profile.location}</span>
+                        <span aria-hidden="true" className="text-lime/60">
+                          ·
+                        </span>
+                        <span>BS Computer Science, PLP</span>
+                      </p>
+                    </div>
+                  </div>
+
+                  {/* Primary & Secondary CTAs */}
+                  <div className="flex flex-wrap items-center gap-3 lg:shrink-0">
+                    <Magnetic>
+                      <a
+                        href="/resume.pdf"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="btn-lime w-full sm:w-auto"
                       >
-                        <Logo size={56} />
-                      </span>
-                    )}
+                        <span>Download resume</span>
+                        <span aria-hidden="true">↗</span>
+                      </a>
+                    </Magnetic>
+                    <a
+                      href="#work"
+                      className="btn-ghost w-full sm:w-auto"
+                    >
+                      <span>See the work</span>
+                      <span aria-hidden="true">↗</span>
+                    </a>
                   </div>
                 </div>
 
-                <div>
-                  <p className="eyebrow">
-                    {profile.location} · BS Computer Science, PLP
-                  </p>
-                  <h1 className="mt-4 font-display text-[clamp(3.25rem,8.8vw,7.5rem)] leading-[0.94] font-normal tracking-[0.01em] text-[#fff6ed]">
-                    Carl <span className="em">Ronquillo</span>
-                  </h1>
-                </div>
+                {/* Concise Developer Summary */}
+                <p className="mt-6 max-w-3xl border-t border-fg/10 pt-6 text-sm leading-relaxed font-light text-fg-soft sm:text-base sm:leading-relaxed">
+                  {profile.bio}
+                </p>
               </div>
 
-              <div className="flex flex-col justify-between gap-8 border-t border-fg/12 pt-8 lg:flex-row lg:items-end">
-                <div className="max-w-2xl">
-                  <p className="text-xl leading-snug font-light text-fg-soft sm:text-2xl">
-                    {profile.headline}
-                  </p>
-                  <p className="mt-3 text-sm leading-relaxed font-light text-[#d1d5db] sm:text-base">
-                    {profile.bio}
-                  </p>
-                </div>
-
-                <div className="flex flex-wrap items-center gap-4 lg:shrink-0">
-                  <Magnetic>
-                    <a
-                      href="/resume.pdf"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="btn-lime"
-                    >
-                      <span>Download resume</span>
-                      <span aria-hidden="true">↗</span>
-                    </a>
-                  </Magnetic>
-                  <a
-                    href="#work"
-                    className="group inline-flex min-h-11 items-center gap-1.5 px-2 font-mono text-xs tracking-wider text-fg uppercase transition-colors hover:text-lime"
-                  >
-                    <span className="link-underline">See the work</span>
-                    <span
-                      aria-hidden="true"
-                      className="transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-                    >
-                      ↗
-                    </span>
-                  </a>
-                </div>
-              </div>
+              {/* Integrated Social Icon Bar + Live 365-Day GitHub Contributions */}
+              <GithubActivity
+                calendar={githubCalendar}
+                contacts={contacts}
+                embedded
+              />
             </div>
-
-            {/* Social Strip + Live 365-Day GitHub Contribution Graph */}
-            <GithubActivity calendar={githubCalendar} contacts={contacts} />
           </div>
         </section>
 
@@ -244,25 +252,25 @@ export default async function HomePage() {
               <Reveal delay={120} className="lg:col-span-5">
                 <div className="glass p-6 sm:p-8">
                   <dl className="divide-y divide-fg/10 text-sm">
-                    <div className="flex items-baseline justify-between gap-6 pb-4">
+                    <div className="flex flex-col gap-1 pb-4 sm:flex-row sm:items-baseline sm:justify-between sm:gap-6">
                       <dt className="font-mono text-xs tracking-wider text-mute uppercase">
                         Based in
                       </dt>
-                      <dd className="text-right text-fg">{profile.location}</dd>
+                      <dd className="text-fg sm:text-right">{profile.location}</dd>
                     </div>
-                    <div className="flex items-baseline justify-between gap-6 py-4">
+                    <div className="flex flex-col gap-1 py-4 sm:flex-row sm:items-baseline sm:justify-between sm:gap-6">
                       <dt className="font-mono text-xs tracking-wider text-mute uppercase">
                         Studying
                       </dt>
-                      <dd className="text-right text-fg">
+                      <dd className="text-fg sm:text-right">
                         BS Computer Science, PLP
                       </dd>
                     </div>
-                    <div className="flex items-baseline justify-between gap-6 pt-4">
+                    <div className="flex flex-col gap-1 pt-4 sm:flex-row sm:items-baseline sm:justify-between sm:gap-6">
                       <dt className="font-mono text-xs tracking-wider text-mute uppercase">
                         Email
                       </dt>
-                      <dd className="text-right">
+                      <dd className="sm:text-right">
                         <a
                           href={`mailto:${contacts.email}`}
                           className="break-all text-fg transition-colors hover:text-lime"
@@ -273,28 +281,28 @@ export default async function HomePage() {
                     </div>
                   </dl>
 
-                  <dl className="mt-6 grid grid-cols-3 gap-4 border-t border-fg/10 pt-6">
-                    <div>
-                      <dt className="font-mono text-[11px] tracking-wider text-mute uppercase">
+                  <dl className="mt-6 grid grid-cols-3 gap-2 border-t border-fg/10 pt-6 sm:gap-4">
+                    <div className="min-w-0">
+                      <dt className="truncate font-mono text-[10px] tracking-wide text-mute uppercase sm:text-[11px] sm:tracking-wider">
                         Projects
                       </dt>
-                      <dd className="mt-1 text-4xl font-light tracking-tight text-lime">
+                      <dd className="mt-1 text-3xl font-light tracking-tight text-lime sm:text-4xl">
                         <CountUp to={projects.length} />
                       </dd>
                     </div>
-                    <div>
-                      <dt className="font-mono text-[11px] tracking-wider text-mute uppercase">
+                    <div className="min-w-0">
+                      <dt className="truncate font-mono text-[10px] tracking-wide text-mute uppercase sm:text-[11px] sm:tracking-wider">
                         Certificates
                       </dt>
-                      <dd className="mt-1 text-4xl font-light tracking-tight text-lime">
+                      <dd className="mt-1 text-3xl font-light tracking-tight text-lime sm:text-4xl">
                         <CountUp to={certificates.length} />
                       </dd>
                     </div>
-                    <div>
-                      <dt className="font-mono text-[11px] tracking-wider text-mute uppercase">
-                        Technologies
+                    <div className="min-w-0">
+                      <dt className="truncate font-mono text-[10px] tracking-wide text-mute uppercase sm:text-[11px] sm:tracking-wider">
+                        Stack
                       </dt>
-                      <dd className="mt-1 text-4xl font-light tracking-tight text-lime">
+                      <dd className="mt-1 text-3xl font-light tracking-tight text-lime sm:text-4xl">
                         <CountUp to={technologyCount} />
                       </dd>
                     </div>

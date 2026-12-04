@@ -199,7 +199,7 @@ body:has(#bg-waves) * {
     display: inline-flex;
     align-items: center;
     gap: 8px;
-    min-height: 38px;
+    min-height: 44px;
     padding: 8px 20px;
     background: var(--lime);
     color: #050805;
