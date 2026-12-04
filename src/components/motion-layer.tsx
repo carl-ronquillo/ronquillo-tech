@@ -127,6 +127,7 @@ export function MotionLayer({
           },
         ]
       : []),
+    { label: "Contact", href: isHome ? "#contact" : "/#contact" },
   ];
 
   // Lock body scroll & close mobile drawer on Escape
@@ -355,9 +356,15 @@ export function MotionLayer({
           </Link>
         </div>
 
-        <nav className="header-nav hidden md:flex" aria-label="Primary navigation">
+        <nav
+          className="header-nav hidden gap-3 md:flex lg:gap-5 xl:gap-6"
+          aria-label="Primary navigation"
+        >
           {navItems.map((item, idx) => (
-            <span key={item.label} className="inline-flex items-center gap-6">
+            <span
+              key={item.label}
+              className="inline-flex items-center gap-3 lg:gap-5 xl:gap-6"
+            >
               {idx > 0 && <span className="nav-dot" aria-hidden="true" />}
               <Link href={item.href} className="nav-link">
                 {item.label}
@@ -366,7 +373,7 @@ export function MotionLayer({
           ))}
         </nav>
 
-        <div className="header-actions flex items-center gap-3">
+        <div className="header-actions flex items-center gap-2 sm:gap-3">
           <a
             href="/resume.pdf"
             target="_blank"
@@ -375,6 +382,12 @@ export function MotionLayer({
           >
             Resume ↗
           </a>
+          <Link
+            href={isHome ? "#contact" : "/#contact"}
+            className="nav-link inline-flex min-h-11 items-center px-2 md:hidden"
+          >
+            Contact
+          </Link>
           <Link
             href={isHome ? "#contact" : "/#contact"}
             className="contact-btn hidden md:inline-flex"
@@ -418,10 +431,7 @@ export function MotionLayer({
           </div>
 
           <ul className="my-auto flex flex-col">
-            {[
-              ...navItems,
-              { label: "Contact", href: isHome ? "#contact" : "/#contact" },
-            ].map((item, idx) => (
+            {navItems.map((item, idx) => (
               <li key={item.label}>
                 <Link
                   href={item.href}

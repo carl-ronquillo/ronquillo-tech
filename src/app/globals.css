@@ -171,7 +171,6 @@ body:has(#bg-waves) * {
 
   .header-nav {
     align-items: center;
-    gap: 24px;
   }
 
   .nav-link {
