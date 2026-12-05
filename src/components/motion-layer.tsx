@@ -22,8 +22,8 @@ void main() {
     vec2 uv = ((gl_FragCoord.xy - 0.5 * uResolution.xy) / max(uResolution.y, 1.0)) * 2.15;
     float aspect = uResolution.x / max(uResolution.y, 1.0);
 
-    // Slow, calm liquid breathing motion matching editorial luxury pacing
-    float time = uTime * 0.10;
+    // Calm, visibly flowing liquid breathing motion
+    float time = uTime * 0.17;
     float scroll = uScroll;
 
     // --- 1. Constant wave parameters ---
@@ -39,12 +39,12 @@ void main() {
     vec2 warpedUv = uv;
     float scrollDeform = scroll * 4.6;
 
-    warpedUv.x += sin(uv.y * 1.9 + time * 0.30 + scrollDeform) * 0.44;
-    warpedUv.y += cos(uv.x * 1.9 - time * 0.24 - scrollDeform * 0.8) * 0.44;
+    warpedUv.x += sin(uv.y * 1.9 + time * 0.38 + scrollDeform) * 0.44;
+    warpedUv.y += cos(uv.x * 1.9 - time * 0.31 - scrollDeform * 0.8) * 0.44;
 
     // secondary topographical intersections
-    warpedUv.x += sin(uv.y * 1.15 - time * 0.20 - scrollDeform * 1.35) * 0.30;
-    warpedUv.y += cos(uv.x * 1.15 + time * 0.26 + scrollDeform * 1.1) * 0.30;
+    warpedUv.x += sin(uv.y * 1.15 - time * 0.26 - scrollDeform * 1.35) * 0.30;
+    warpedUv.y += cos(uv.x * 1.15 + time * 0.34 + scrollDeform * 1.1) * 0.30;
 
     // gentle scroll parallax + mouse lean
     vec2 scrollDrift = vec2(scroll * 0.08, -scroll * 0.05);
@@ -647,23 +647,11 @@ export function MotionLayer({
             href="/resume.pdf"
             target="_blank"
             rel="noopener noreferrer"
-            className="nav-link hidden lg:inline-flex"
-          >
-            Resume ↗
-          </a>
-          <Link
-            href={isHome ? "#contact" : "/#contact"}
-            className="nav-link inline-flex min-h-11 items-center px-2 md:hidden"
-          >
-            Contact
-          </Link>
-          <Link
-            href={isHome ? "#contact" : "/#contact"}
             className="contact-btn hidden md:inline-flex"
           >
-            <span>Contact</span>
+            <span>Resume</span>
             <span className="btn-circle" aria-hidden="true" />
-          </Link>
+          </a>
           <button
             type="button"
             onClick={() => setMenuOpen(true)}
