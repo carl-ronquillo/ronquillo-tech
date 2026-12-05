@@ -1,0 +1,46 @@
+name: Supabase Keep-Alive
+
+on:
+  schedule:
+    # Runs every 4 days at 02:00 UTC (10:00 AM PHT) to prevent Supabase 7-day free-tier pause
+    - cron: "0 2 */4 * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ping-supabase:
+    name: Query Supabase database
+    runs-on: ubuntu-latest
+    steps:
+      - name: Run lightweight SELECT query against public.profile
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+        run: |
+          if [ -z "$SUPABASE_URL" ] || [ -z "$SUPABASE_ANON_KEY" ]; then
+            echo "Error: SUPABASE_URL and SUPABASE_ANON_KEY repository secrets must be configured."
+            exit 1
+          fi
+
+          BASE_URL="${SUPABASE_URL%/}"
+          HTTP_STATUS=$(curl -sS --max-time 20 -o response.json -w "%{http_code}" \
+            "${BASE_URL}/rest/v1/profile?select=id&limit=1" \
+            -H "apikey: ${SUPABASE_ANON_KEY}" \
+            -H "Authorization: Bearer ${SUPABASE_ANON_KEY}" \
+            -H "Accept: application/json")
+
+          echo "Supabase REST HTTP status: ${HTTP_STATUS}"
+          if [ "$HTTP_STATUS" -lt 200 ] || [ "$HTTP_STATUS" -ge 300 ]; then
+            cat response.json
+            exit 1
+          fi
+
+          if ! grep -q '"id"' response.json; then
+            echo "Warning: unexpected response payload"
+            cat response.json
+            exit 1
+          fi
+
+          echo "Supabase keep-alive query succeeded."

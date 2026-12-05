@@ -22,8 +22,8 @@ void main() {
     vec2 uv = ((gl_FragCoord.xy - 0.5 * uResolution.xy) / max(uResolution.y, 1.0)) * 2.15;
     float aspect = uResolution.x / max(uResolution.y, 1.0);
 
-    // Smooth, visibly flowing motion even while stationary (0 when reduced-motion is set)
-    float time = uTime * 0.34;
+    // Slow, calm liquid breathing motion matching editorial luxury pacing
+    float time = uTime * 0.10;
     float scroll = uScroll;
 
     // --- 1. Constant wave parameters ---
@@ -39,12 +39,12 @@ void main() {
     vec2 warpedUv = uv;
     float scrollDeform = scroll * 4.6;
 
-    warpedUv.x += sin(uv.y * 1.9 + time * 0.72 + scrollDeform) * 0.44;
-    warpedUv.y += cos(uv.x * 1.9 - time * 0.58 - scrollDeform * 0.8) * 0.44;
+    warpedUv.x += sin(uv.y * 1.9 + time * 0.30 + scrollDeform) * 0.44;
+    warpedUv.y += cos(uv.x * 1.9 - time * 0.24 - scrollDeform * 0.8) * 0.44;
 
     // secondary topographical intersections
-    warpedUv.x += sin(uv.y * 1.15 - time * 0.48 - scrollDeform * 1.35) * 0.30;
-    warpedUv.y += cos(uv.x * 1.15 + time * 0.64 + scrollDeform * 1.1) * 0.30;
+    warpedUv.x += sin(uv.y * 1.15 - time * 0.20 - scrollDeform * 1.35) * 0.30;
+    warpedUv.y += cos(uv.x * 1.15 + time * 0.26 + scrollDeform * 1.1) * 0.30;
 
     // gentle scroll parallax + mouse lean
     vec2 scrollDrift = vec2(scroll * 0.08, -scroll * 0.05);
@@ -56,9 +56,9 @@ void main() {
     vec2 dir2 = vec2(cos(angle2), sin(angle2));
     vec2 dir3 = vec2(cos(angle3), sin(angle3));
 
-    float w1 = sin(dot(warpedUv, dir1) * freq1 - time * 1.15);
-    float w2 = cos(dot(warpedUv, dir2) * freq2 + time * 1.45 + w1 * 0.5);
-    float w3 = sin(dot(warpedUv, dir3) * freq3 - time * 1.75 + w2 * 0.55);
+    float w1 = sin(dot(warpedUv, dir1) * freq1 - time * 1.0);
+    float w2 = cos(dot(warpedUv, dir2) * freq2 + time * 1.35 + w1 * 0.5);
+    float w3 = sin(dot(warpedUv, dir3) * freq3 - time * 1.65 + w2 * 0.55);
 
     float waveField = w1 * 0.50 + w2 * 0.35 + w3 * 0.15;
 
