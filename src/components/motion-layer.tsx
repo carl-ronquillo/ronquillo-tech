@@ -89,6 +89,77 @@ void main() {
 }
 `;
 
+const SPARK_VERTEX_SRC = `
+attribute vec3 aPosition;
+attribute vec3 aColor;
+attribute float aSeed;
+
+uniform vec2 uResolution;
+uniform float uDpr;
+uniform float uTime;
+uniform vec2 uMouse;
+
+varying vec3 vColor;
+varying float vAlpha;
+
+void main() {
+    vec3 p = aPosition;
+    p.x += uMouse.x * 0.22;
+    p.y += uMouse.y * 0.16;
+
+    // Perspective projection matching PerspectiveCamera(50, aspect, 0.1, 100)
+    float depth = max(0.6, 4.2 - p.z);
+    float fovScale = 2.1445069; // 1.0 / tan(radians(25.0))
+    float aspect = uResolution.x / max(uResolution.y, 1.0);
+
+    vec2 ndc = vec2(
+        (p.x * fovScale) / (depth * aspect),
+        (p.y * fovScale) / depth
+    );
+    gl_Position = vec4(ndc, 0.0, 1.0);
+
+    float baseSize = mix(0.65, 1.45, aSeed);
+    float pxSize = (baseSize * 11.5 / depth) * uDpr;
+    gl_PointSize = clamp(pxSize, 1.8 * uDpr, 9.5 * uDpr);
+
+    float twinkle = 0.72 + 0.28 * sin(uTime * (1.4 + aSeed * 2.2) + aSeed * 62.8318);
+    float depthFade = smoothstep(7.8, 1.4, depth);
+    float edgeFade = smoothstep(-2.6, -1.8, aPosition.y) * smoothstep(3.1, 2.2, aPosition.y);
+
+    vColor = aColor;
+    vAlpha = 0.88 * twinkle * depthFade * edgeFade;
+}
+`;
+
+const SPARK_FRAGMENT_SRC = `
+precision highp float;
+varying vec3 vColor;
+varying float vAlpha;
+
+void main() {
+    vec2 pt = gl_PointCoord - 0.5;
+    float d = length(pt) * 2.0;
+    if (d > 1.0) discard;
+
+    // Bright pinpoint core + soft additive halo (procedural spark glow)
+    float core = exp(-d * d * 5.5);
+    float halo = pow(max(0.0, 1.0 - d), 2.1) * 0.62;
+    float intensity = clamp(core + halo, 0.0, 1.0);
+
+    vec3 finalCol = mix(vColor, vec3(1.0, 1.0, 0.96), core * 0.55);
+    gl_FragColor = vec4(finalCol, intensity * vAlpha);
+}
+`;
+
+interface SparkParticle {
+  speedX: number;
+  speedY: number;
+  speedZ: number;
+  swaySpeed: number;
+  swayRadius: number;
+  phase: number;
+}
+
 interface MotionLayerProps {
   showExperience: boolean;
   showCertificates: boolean;
@@ -159,6 +230,57 @@ export function MotionLayer({
 
     let program: WebGLProgram | null = null;
     let buffer: WebGLBuffer | null = null;
+    let wavePosLoc = -1;
+
+    let sparkProgram: WebGLProgram | null = null;
+    let sparkPosBuffer: WebGLBuffer | null = null;
+    let sparkColBuffer: WebGLBuffer | null = null;
+    let sparkSeedBuffer: WebGLBuffer | null = null;
+    let sparkPosLoc = -1;
+    let sparkColLoc = -1;
+    let sparkSeedLoc = -1;
+    const sparkUniforms: {
+      resolution: WebGLUniformLocation | null;
+      dpr: WebGLUniformLocation | null;
+      time: WebGLUniformLocation | null;
+      mouse: WebGLUniformLocation | null;
+    } = { resolution: null, dpr: null, time: null, mouse: null };
+
+    const sparkCount = window.innerWidth < 768 ? 240 : 450;
+    const sparkPositions = new Float32Array(sparkCount * 3);
+    const sparkColors = new Float32Array(sparkCount * 3);
+    const sparkSeeds = new Float32Array(sparkCount);
+    const sparkData: SparkParticle[] = [];
+
+    for (let i = 0; i < sparkCount; i++) {
+      sparkPositions[i * 3] = (Math.random() - 0.5) * 7.2;
+      sparkPositions[i * 3 + 1] = (Math.random() - 0.5) * 5.2 - 0.2;
+      sparkPositions[i * 3 + 2] = (Math.random() - 0.5) * 6.0;
+
+      if (Math.random() < 0.6) {
+        // Neon lime / chartreuse glowing embers matching #c6ff3d
+        sparkColors[i * 3] = 0.72 + Math.random() * 0.14;
+        sparkColors[i * 3 + 1] = 0.95 + Math.random() * 0.05;
+        sparkColors[i * 3 + 2] = 0.18 + Math.random() * 0.14;
+      } else {
+        // Crisp warm starlight matching #f5f5f0
+        sparkColors[i * 3] = 0.9 + Math.random() * 0.08;
+        sparkColors[i * 3 + 1] = 0.96 + Math.random() * 0.04;
+        sparkColors[i * 3 + 2] = 0.86 + Math.random() * 0.1;
+      }
+
+      sparkSeeds[i] = Math.random();
+      sparkData.push({
+        speedX: (Math.random() - 0.5) * 0.36,
+        speedY: 0.14 + Math.random() * 0.28,
+        speedZ: (Math.random() - 0.5) * 0.36,
+        swaySpeed: 0.5 + Math.random() * 1.5,
+        swayRadius: 0.05 + Math.random() * 0.15,
+        phase: Math.random() * Math.PI * 2,
+      });
+    }
+
+    let currentDpr = 1;
 
     if (gl) {
       const compile = (type: number, src: string) => {
@@ -182,6 +304,8 @@ export function MotionLayer({
         gl.attachShader(program, vs);
         gl.attachShader(program, fs);
         gl.linkProgram(program);
+        gl.deleteShader(vs);
+        gl.deleteShader(fs);
         gl.useProgram(program);
 
         buffer = gl.createBuffer();
@@ -191,25 +315,67 @@ export function MotionLayer({
           new Float32Array([-1, -1, 3, -1, -1, 3]),
           gl.STATIC_DRAW
         );
-        const posLoc = gl.getAttribLocation(program, "position");
-        gl.enableVertexAttribArray(posLoc);
-        gl.vertexAttribPointer(posLoc, 2, gl.FLOAT, false, 0, 0);
+        wavePosLoc = gl.getAttribLocation(program, "position");
+        gl.enableVertexAttribArray(wavePosLoc);
+        gl.vertexAttribPointer(wavePosLoc, 2, gl.FLOAT, false, 0, 0);
 
         shaderUniforms.time = gl.getUniformLocation(program, "uTime");
         shaderUniforms.resolution = gl.getUniformLocation(program, "uResolution");
         shaderUniforms.mouse = gl.getUniformLocation(program, "uMouse");
         shaderUniforms.scroll = gl.getUniformLocation(program, "uScroll");
       }
+
+      const svs = compile(gl.VERTEX_SHADER, SPARK_VERTEX_SRC);
+      const sfs = compile(gl.FRAGMENT_SHADER, SPARK_FRAGMENT_SRC);
+      sparkProgram = gl.createProgram();
+
+      if (sparkProgram && svs && sfs) {
+        gl.attachShader(sparkProgram, svs);
+        gl.attachShader(sparkProgram, sfs);
+        gl.linkProgram(sparkProgram);
+        gl.deleteShader(svs);
+        gl.deleteShader(sfs);
+
+        sparkPosLoc = gl.getAttribLocation(sparkProgram, "aPosition");
+        sparkColLoc = gl.getAttribLocation(sparkProgram, "aColor");
+        sparkSeedLoc = gl.getAttribLocation(sparkProgram, "aSeed");
+
+        sparkPosBuffer = gl.createBuffer();
+        gl.bindBuffer(gl.ARRAY_BUFFER, sparkPosBuffer);
+        gl.bufferData(gl.ARRAY_BUFFER, sparkPositions, gl.DYNAMIC_DRAW);
+
+        sparkColBuffer = gl.createBuffer();
+        gl.bindBuffer(gl.ARRAY_BUFFER, sparkColBuffer);
+        gl.bufferData(gl.ARRAY_BUFFER, sparkColors, gl.STATIC_DRAW);
+
+        sparkSeedBuffer = gl.createBuffer();
+        gl.bindBuffer(gl.ARRAY_BUFFER, sparkSeedBuffer);
+        gl.bufferData(gl.ARRAY_BUFFER, sparkSeeds, gl.STATIC_DRAW);
+
+        sparkUniforms.resolution = gl.getUniformLocation(
+          sparkProgram,
+          "uResolution"
+        );
+        sparkUniforms.dpr = gl.getUniformLocation(sparkProgram, "uDpr");
+        sparkUniforms.time = gl.getUniformLocation(sparkProgram, "uTime");
+        sparkUniforms.mouse = gl.getUniformLocation(sparkProgram, "uMouse");
+      }
     }
 
     const onWindowResize = () => {
       if (!gl || !program) return;
       const isMobile = window.innerWidth < 768;
-      const dpr = Math.min(window.devicePixelRatio || 1, isMobile ? 1.25 : 2);
-      canvas.width = Math.floor(window.innerWidth * dpr);
-      canvas.height = Math.floor(window.innerHeight * dpr);
+      currentDpr = Math.min(window.devicePixelRatio || 1, isMobile ? 1.25 : 2);
+      canvas.width = Math.floor(window.innerWidth * currentDpr);
+      canvas.height = Math.floor(window.innerHeight * currentDpr);
       gl.viewport(0, 0, canvas.width, canvas.height);
+      gl.useProgram(program);
       gl.uniform2f(shaderUniforms.resolution, canvas.width, canvas.height);
+      if (sparkProgram) {
+        gl.useProgram(sparkProgram);
+        gl.uniform2f(sparkUniforms.resolution, canvas.width, canvas.height);
+        gl.uniform1f(sparkUniforms.dpr, currentDpr);
+      }
     };
 
     onWindowResize();
@@ -276,6 +442,7 @@ export function MotionLayer({
 
     let rafId = 0;
     let tabVisible = !document.hidden;
+    let lastNow = startTime;
 
     const animate = (now: number) => {
       if (!tabVisible) {
@@ -283,6 +450,11 @@ export function MotionLayer({
         return;
       }
       rafId = requestAnimationFrame(animate);
+
+      const deltaTime = reducedMotion
+        ? 0
+        : Math.min(0.05, Math.max(0, (now - lastNow) / 1000));
+      lastNow = now;
 
       const maxScroll =
         document.documentElement.scrollHeight - window.innerHeight;
@@ -306,10 +478,102 @@ export function MotionLayer({
 
       if (gl && program) {
         const t = reducedMotion ? 0 : (now - startTime) / 1000;
+
+        // Pass 1: Liquid-wave background shader
+        gl.disable(gl.BLEND);
+        gl.useProgram(program);
+        if (sparkColLoc >= 0 && sparkColLoc !== wavePosLoc) {
+          gl.disableVertexAttribArray(sparkColLoc);
+        }
+        if (sparkSeedLoc >= 0 && sparkSeedLoc !== wavePosLoc) {
+          gl.disableVertexAttribArray(sparkSeedLoc);
+        }
+        if (sparkPosLoc >= 0 && sparkPosLoc !== wavePosLoc) {
+          gl.disableVertexAttribArray(sparkPosLoc);
+        }
+        if (buffer && wavePosLoc >= 0) {
+          gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+          gl.enableVertexAttribArray(wavePosLoc);
+          gl.vertexAttribPointer(wavePosLoc, 2, gl.FLOAT, false, 0, 0);
+        }
         gl.uniform1f(shaderUniforms.time, t);
         gl.uniform2f(shaderUniforms.mouse, mouseX, -mouseY);
         gl.uniform1f(shaderUniforms.scroll, currentScroll);
         gl.drawArrays(gl.TRIANGLES, 0, 3);
+
+        // Pass 2: Floating additive stars / rising forge-spark particles
+        if (
+          sparkProgram &&
+          sparkPosBuffer &&
+          sparkColBuffer &&
+          sparkSeedBuffer &&
+          sparkPosLoc >= 0
+        ) {
+          if (deltaTime > 0) {
+            const scrollVelocity = Math.abs(targetScroll - currentScroll);
+            const speedMultiplier = 1.0 + scrollVelocity * 9.0;
+            const turbulence = scrollVelocity * 0.8;
+
+            for (let i = 0; i < sparkCount; i++) {
+              const idx = i * 3;
+              const data = sparkData[i];
+              sparkPositions[idx] +=
+                data.speedX * deltaTime * speedMultiplier;
+              sparkPositions[idx + 1] +=
+                data.speedY * deltaTime * speedMultiplier;
+              sparkPositions[idx + 2] +=
+                data.speedZ * deltaTime * speedMultiplier;
+
+              const currentSway = data.swayRadius * (1.0 + turbulence * 4.0);
+              sparkPositions[idx] +=
+                Math.sin(t * data.swaySpeed + data.phase) *
+                currentSway *
+                deltaTime;
+              sparkPositions[idx + 2] +=
+                Math.cos(t * data.swaySpeed + data.phase) *
+                currentSway *
+                deltaTime;
+
+              if (
+                sparkPositions[idx + 1] > 3.0 ||
+                Math.abs(sparkPositions[idx]) > 3.8 ||
+                Math.abs(sparkPositions[idx + 2]) > 3.4
+              ) {
+                sparkPositions[idx + 1] = -2.55;
+                sparkPositions[idx] = (Math.random() - 0.5) * 6.4;
+                sparkPositions[idx + 2] = (Math.random() - 0.5) * 5.6;
+              }
+            }
+          }
+
+          gl.enable(gl.BLEND);
+          gl.blendFunc(gl.SRC_ALPHA, gl.ONE);
+          gl.useProgram(sparkProgram);
+
+          gl.bindBuffer(gl.ARRAY_BUFFER, sparkPosBuffer);
+          if (deltaTime > 0) {
+            gl.bufferSubData(gl.ARRAY_BUFFER, 0, sparkPositions);
+          }
+          gl.enableVertexAttribArray(sparkPosLoc);
+          gl.vertexAttribPointer(sparkPosLoc, 3, gl.FLOAT, false, 0, 0);
+
+          if (sparkColLoc >= 0) {
+            gl.bindBuffer(gl.ARRAY_BUFFER, sparkColBuffer);
+            gl.enableVertexAttribArray(sparkColLoc);
+            gl.vertexAttribPointer(sparkColLoc, 3, gl.FLOAT, false, 0, 0);
+          }
+          if (sparkSeedLoc >= 0) {
+            gl.bindBuffer(gl.ARRAY_BUFFER, sparkSeedBuffer);
+            gl.enableVertexAttribArray(sparkSeedLoc);
+            gl.vertexAttribPointer(sparkSeedLoc, 1, gl.FLOAT, false, 0, 0);
+          }
+
+          gl.uniform2f(sparkUniforms.resolution, canvas.width, canvas.height);
+          gl.uniform1f(sparkUniforms.dpr, currentDpr);
+          gl.uniform1f(sparkUniforms.time, t);
+          gl.uniform2f(sparkUniforms.mouse, mouseX, -mouseY);
+          gl.drawArrays(gl.POINTS, 0, sparkCount);
+        }
       }
 
       updateDashes(currentScroll);
@@ -319,6 +583,7 @@ export function MotionLayer({
     const onVisibility = () => {
       tabVisible = !document.hidden;
       if (tabVisible && !rafId) {
+        lastNow = performance.now();
         rafId = requestAnimationFrame(animate);
       }
     };
@@ -334,6 +599,10 @@ export function MotionLayer({
       if (gl) {
         if (buffer) gl.deleteBuffer(buffer);
         if (program) gl.deleteProgram(program);
+        if (sparkPosBuffer) gl.deleteBuffer(sparkPosBuffer);
+        if (sparkColBuffer) gl.deleteBuffer(sparkColBuffer);
+        if (sparkSeedBuffer) gl.deleteBuffer(sparkSeedBuffer);
+        if (sparkProgram) gl.deleteProgram(sparkProgram);
       }
     };
   }, []);
