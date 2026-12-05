@@ -107,8 +107,8 @@ void main() {
     p.x += uMouse.x * 0.22;
     p.y += uMouse.y * 0.16;
 
-    // Perspective projection matching PerspectiveCamera(50, aspect, 0.1, 100)
-    float depth = max(0.6, 4.2 - p.z);
+    // Perspective projection matching Laocoon camera (~z=3.2, FOV 50deg)
+    float depth = max(0.55, 3.2 - p.z);
     float fovScale = 2.1445069; // 1.0 / tan(radians(25.0))
     float aspect = uResolution.x / max(uResolution.y, 1.0);
 
@@ -118,16 +118,16 @@ void main() {
     );
     gl_Position = vec4(ndc, 0.0, 1.0);
 
-    float baseSize = mix(0.65, 1.45, aSeed);
-    float pxSize = (baseSize * 11.5 / depth) * uDpr;
-    gl_PointSize = clamp(pxSize, 1.8 * uDpr, 9.5 * uDpr);
+    float baseSize = mix(0.7, 1.5, aSeed);
+    float pxSize = (baseSize * 13.5 / depth) * uDpr;
+    gl_PointSize = clamp(pxSize, 2.2 * uDpr, 11.5 * uDpr);
 
-    float twinkle = 0.72 + 0.28 * sin(uTime * (1.4 + aSeed * 2.2) + aSeed * 62.8318);
-    float depthFade = smoothstep(7.8, 1.4, depth);
-    float edgeFade = smoothstep(-2.6, -1.8, aPosition.y) * smoothstep(3.1, 2.2, aPosition.y);
+    float twinkle = 0.68 + 0.32 * sin(uTime * (1.8 + aSeed * 2.6) + aSeed * 62.8318);
+    float depthFade = smoothstep(6.6, 1.0, depth);
+    float edgeFade = smoothstep(-2.65, -1.9, aPosition.y) * smoothstep(3.1, 2.25, aPosition.y);
 
     vColor = aColor;
-    vAlpha = 0.88 * twinkle * depthFade * edgeFade;
+    vAlpha = 0.95 * twinkle * depthFade * edgeFade;
 }
 `;
 
@@ -253,9 +253,9 @@ export function MotionLayer({
     const sparkData: SparkParticle[] = [];
 
     for (let i = 0; i < sparkCount; i++) {
-      sparkPositions[i * 3] = (Math.random() - 0.5) * 7.2;
+      sparkPositions[i * 3] = (Math.random() - 0.5) * 6.5;
       sparkPositions[i * 3 + 1] = (Math.random() - 0.5) * 5.2 - 0.2;
-      sparkPositions[i * 3 + 2] = (Math.random() - 0.5) * 6.0;
+      sparkPositions[i * 3 + 2] = (Math.random() - 0.5) * 5.4;
 
       if (Math.random() < 0.6) {
         // Neon lime / chartreuse glowing embers matching #c6ff3d
@@ -271,11 +271,11 @@ export function MotionLayer({
 
       sparkSeeds[i] = Math.random();
       sparkData.push({
-        speedX: (Math.random() - 0.5) * 0.36,
-        speedY: 0.14 + Math.random() * 0.28,
-        speedZ: (Math.random() - 0.5) * 0.36,
-        swaySpeed: 0.5 + Math.random() * 1.5,
-        swayRadius: 0.05 + Math.random() * 0.15,
+        speedX: (Math.random() - 0.5) * 0.65,
+        speedY: 0.26 + Math.random() * 0.52,
+        speedZ: (Math.random() - 0.5) * 0.55,
+        swaySpeed: 0.8 + Math.random() * 1.6,
+        swayRadius: 0.24 + Math.random() * 0.42,
         phase: Math.random() * Math.PI * 2,
       });
     }
@@ -390,9 +390,6 @@ export function MotionLayer({
     let cursorY = window.innerHeight / 2;
     let outerCursorX = window.innerWidth / 2;
     let outerCursorY = window.innerHeight / 2;
-    const reducedMotion = window.matchMedia(
-      "(prefers-reduced-motion: reduce)"
-    ).matches;
     const startTime = performance.now();
 
     const onMouseMove = (event: MouseEvent) => {
@@ -451,9 +448,7 @@ export function MotionLayer({
       }
       rafId = requestAnimationFrame(animate);
 
-      const deltaTime = reducedMotion
-        ? 0
-        : Math.min(0.05, Math.max(0, (now - lastNow) / 1000));
+      const deltaTime = Math.min(0.05, Math.max(0.001, (now - lastNow) / 1000));
       lastNow = now;
 
       const maxScroll =
@@ -477,7 +472,7 @@ export function MotionLayer({
       }
 
       if (gl && program) {
-        const t = reducedMotion ? 0 : (now - startTime) / 1000;
+        const t = (now - startTime) / 1000;
 
         // Pass 1: Liquid-wave background shader
         gl.disable(gl.BLEND);
@@ -529,6 +524,10 @@ export function MotionLayer({
                 Math.sin(t * data.swaySpeed + data.phase) *
                 currentSway *
                 deltaTime;
+              sparkPositions[idx + 1] +=
+                Math.sin(t * (data.swaySpeed * 0.7) + data.phase * 1.3) *
+                (currentSway * 0.35) *
+                deltaTime;
               sparkPositions[idx + 2] +=
                 Math.cos(t * data.swaySpeed + data.phase) *
                 currentSway *
@@ -536,12 +535,13 @@ export function MotionLayer({
 
               if (
                 sparkPositions[idx + 1] > 3.0 ||
-                Math.abs(sparkPositions[idx]) > 3.8 ||
-                Math.abs(sparkPositions[idx + 2]) > 3.4
+                Math.abs(sparkPositions[idx]) > 3.6 ||
+                sparkPositions[idx + 2] > 2.55 ||
+                sparkPositions[idx + 2] < -3.2
               ) {
                 sparkPositions[idx + 1] = -2.55;
-                sparkPositions[idx] = (Math.random() - 0.5) * 6.4;
-                sparkPositions[idx + 2] = (Math.random() - 0.5) * 5.6;
+                sparkPositions[idx] = (Math.random() - 0.5) * 5.8;
+                sparkPositions[idx + 2] = (Math.random() - 0.5) * 5.0;
               }
             }
           }
