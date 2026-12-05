@@ -20,9 +20,6 @@ export function LoginForm({ isConfigured }: { isConfigured: boolean }) {
       <h1 className="mt-3 font-display text-2xl font-light text-fg">
         Sign in
       </h1>
-      <p className="mt-1.5 text-sm text-mute">
-        Private content management for Carl Ronquillo&apos;s portfolio.
-      </p>
 
       {!isConfigured && (
         <div
@@ -63,7 +60,6 @@ export function LoginForm({ isConfigured }: { isConfigured: boolean }) {
             autoComplete="email"
             required
             className="mt-2 min-h-11 w-full rounded-xl border border-fg/20 bg-ink-950 px-3.5 text-sm text-fg placeholder:text-mute/60"
-            placeholder="carl@example.com"
           />
         </div>
 

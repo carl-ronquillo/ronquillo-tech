@@ -820,9 +820,6 @@ export default async function HomePage() {
               <span>Back to top</span>
               <span aria-hidden="true">↑</span>
             </a>
-            <Link href="/admin" className="inline-flex min-h-11 items-center transition-colors hover:text-fg">
-              Admin
-            </Link>
           </div>
         </div>
       </footer>
