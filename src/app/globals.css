@@ -530,7 +530,7 @@ body:has(#bg-waves) * {
 }
 
 .rule-grow {
-  animation: rule-grow 1050ms var(--ease) 1220ms both;
+  animation: rule-grow 1050ms var(--ease) 2320ms both;
 }
 
 .caret {
@@ -653,8 +653,9 @@ body:has(#bg-waves) * {
 }
 
 /* ==========================================================================
-   Intro reveal (square logo draw-on + crisp upward curtain wipe)
-   Timeline: tile 0-0.34s, logo draw 0.08-0.74s, wipe 0.86-1.48s, hero 0.98s+
+   Intro reveal (compact square logo draw-on + crisp upward curtain wipe)
+   Timeline: tile 0-0.45s, logo draw 0.18-1.48s, line 0.18-1.56s,
+             tile out 1.72-2.02s, wipe 1.90-2.60s, hero 2.04s+
    ========================================================================== */
 .intro-reveal {
   position: fixed;
@@ -663,71 +664,71 @@ body:has(#bg-waves) * {
   display: grid;
   place-items: center;
   background:
-    radial-gradient(ellipse 48% 38% at 50% 50%, rgba(198, 255, 61, 0.1), transparent 70%),
+    radial-gradient(ellipse 46% 36% at 50% 50%, rgba(198, 255, 61, 0.1), transparent 70%),
     #050805;
   border-bottom: 1px solid rgba(198, 255, 61, 0.45);
   box-shadow: 0 24px 64px rgba(0, 0, 0, 0.85);
   pointer-events: none;
   will-change: transform;
-  animation: intro-wipe 620ms cubic-bezier(0.77, 0, 0.175, 1) 860ms forwards;
+  animation: intro-wipe 700ms cubic-bezier(0.77, 0, 0.175, 1) 1900ms forwards;
 }
 
 .intro-tile {
   position: relative;
   grid-area: 1 / 1;
   display: grid;
-  width: 104px;
-  height: 104px;
+  width: 78px;
+  height: 78px;
   place-items: center;
   border: 1px solid rgba(198, 255, 61, 0.34);
   border-radius: 6px;
   background: #080c07;
   box-shadow:
     inset 0 1px 0 rgba(198, 255, 61, 0.14),
-    0 0 60px -12px rgba(198, 255, 61, 0.38);
+    0 0 52px -12px rgba(198, 255, 61, 0.36);
   will-change: transform, opacity;
   animation:
-    intro-tile-in 340ms var(--ease) both,
-    intro-tile-out 240ms cubic-bezier(0.55, 0, 0.75, 0) 720ms forwards;
+    intro-tile-in 450ms var(--ease) both,
+    intro-tile-out 300ms cubic-bezier(0.55, 0, 0.75, 0) 1720ms forwards;
 }
 
 .intro-tile .logo-stroke {
   stroke-dasharray: 1;
   stroke-dashoffset: 1;
-  animation: logo-draw 660ms cubic-bezier(0.22, 1, 0.36, 1) 80ms forwards;
+  animation: logo-draw 1300ms cubic-bezier(0.22, 1, 0.36, 1) 180ms forwards;
 }
 
 .intro-corner {
   position: absolute;
-  width: 10px;
-  height: 10px;
+  width: 8px;
+  height: 8px;
   border: 0 solid var(--lime);
 }
 
 .intro-corner-tl {
-  top: -6px;
-  left: -6px;
+  top: -5px;
+  left: -5px;
   border-top-width: 1.5px;
   border-left-width: 1.5px;
 }
 
 .intro-corner-tr {
-  top: -6px;
-  right: -6px;
+  top: -5px;
+  right: -5px;
   border-top-width: 1.5px;
   border-right-width: 1.5px;
 }
 
 .intro-corner-bl {
-  bottom: -6px;
-  left: -6px;
+  bottom: -5px;
+  left: -5px;
   border-bottom-width: 1.5px;
   border-left-width: 1.5px;
 }
 
 .intro-corner-br {
-  right: -6px;
-  bottom: -6px;
+  right: -5px;
+  bottom: -5px;
   border-right-width: 1.5px;
   border-bottom-width: 1.5px;
 }
@@ -736,15 +737,15 @@ body:has(#bg-waves) * {
   grid-area: 1 / 1;
   align-self: center;
   justify-self: center;
-  width: 104px;
+  width: 78px;
   height: 1px;
-  margin-top: 150px;
+  margin-top: 118px;
   background: var(--lime);
   box-shadow: 0 0 12px rgba(198, 255, 61, 0.65);
   transform-origin: left center;
   animation:
-    intro-line-fill 680ms cubic-bezier(0.22, 1, 0.36, 1) 80ms both,
-    intro-tile-out 240ms cubic-bezier(0.55, 0, 0.75, 0) 720ms forwards;
+    intro-line-fill 1380ms cubic-bezier(0.22, 1, 0.36, 1) 180ms both,
+    intro-tile-out 300ms cubic-bezier(0.55, 0, 0.75, 0) 1720ms forwards;
 }
 
 @keyframes intro-tile-in {
@@ -804,12 +805,12 @@ body:has(#bg-waves) * {
 }
 
 .hero-in {
-  animation: hero-in 640ms var(--ease) calc(980ms + var(--d, 0ms)) both;
+  animation: hero-in 680ms var(--ease) calc(2040ms + var(--d, 0ms)) both;
 }
 
 .hero-line {
   display: block;
-  animation: hero-line-in 720ms var(--ease) calc(980ms + var(--d, 0ms)) both;
+  animation: hero-line-in 760ms var(--ease) calc(2040ms + var(--d, 0ms)) both;
 }
 
 html[data-intro-done="true"] .hero-in,

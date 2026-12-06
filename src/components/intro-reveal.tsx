@@ -18,7 +18,7 @@ export function IntroReveal() {
       setDone(true);
     };
 
-    const timer = window.setTimeout(finish, 1600);
+    const timer = window.setTimeout(finish, 2750);
     return () => window.clearTimeout(timer);
   }, []);
 
@@ -40,7 +40,7 @@ export function IntroReveal() {
         <span className="intro-corner intro-corner-tr" />
         <span className="intro-corner intro-corner-bl" />
         <span className="intro-corner intro-corner-br" />
-        <Logo size={64} />
+        <Logo size={44} />
       </div>
       <span className="intro-line" />
     </div>
