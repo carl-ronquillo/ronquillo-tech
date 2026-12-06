@@ -115,7 +115,7 @@ export function Showcase({ headline }: { headline: string }) {
                 {/* Screen mini UI */}
                 <div className="relative z-10 flex h-full flex-col justify-between">
                   <div className="flex items-center justify-between">
-                    <span className="grid h-7 w-7 place-items-center rounded-full border border-fg/15 bg-ink-900/70 sm:h-8 sm:w-8">
+                    <span className="grid h-7 w-7 place-items-center rounded-md border border-fg/15 bg-ink-900/70 sm:h-8 sm:w-8">
                       <Logo size={16} />
                     </span>
                     <span className="rounded-full bg-lime px-3 py-1 font-mono text-[9px] font-medium tracking-wider text-ink-950 uppercase sm:text-[10px]">

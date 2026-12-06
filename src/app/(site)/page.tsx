@@ -124,7 +124,10 @@ export default async function HomePage() {
             {/* Editorial Identity Header */}
             <div className="grid grid-cols-1 items-center gap-10 md:grid-cols-[minmax(0,1fr)_auto] md:gap-12 lg:gap-16">
               <div className="min-w-0">
-                <div className="inline-flex items-center gap-2.5 rounded-full border border-lime/25 bg-[#0c1409]/75 px-4 py-1.5 backdrop-blur-md">
+                <div
+                  style={{ "--d": "0ms" } as React.CSSProperties}
+                  className="hero-in inline-flex items-center gap-2.5 rounded-full border border-lime/25 bg-[#0c1409]/75 px-4 py-1.5 backdrop-blur-md"
+                >
                   <span
                     aria-hidden="true"
                     className="h-1.5 w-1.5 rounded-full bg-lime shadow-[0_0_10px_rgba(198,255,61,0.9)]"
@@ -135,20 +138,43 @@ export default async function HomePage() {
                 </div>
 
                 <h1 className="mt-6 font-display text-[clamp(3.25rem,7.6vw,6.75rem)] leading-[0.95] font-normal tracking-[-0.01em] text-[#fff6ed]">
-                  <span className="block">Carl</span>
-                  <span className="em block">Ronquillo</span>
+                  <span className="block overflow-hidden pb-[0.2em] -mb-[0.2em]">
+                    <span
+                      style={{ "--d": "90ms" } as React.CSSProperties}
+                      className="hero-line"
+                    >
+                      Carl
+                    </span>
+                  </span>
+                  <span className="block overflow-hidden pb-[0.2em] -mb-[0.2em]">
+                    <span
+                      style={{ "--d": "170ms" } as React.CSSProperties}
+                      className="em hero-line"
+                    >
+                      Ronquillo
+                    </span>
+                  </span>
                 </h1>
 
-                <p className="mt-7 font-mono text-xs tracking-[0.26em] text-lime uppercase sm:text-[13px]">
+                <p
+                  style={{ "--d": "290ms" } as React.CSSProperties}
+                  className="hero-in mt-7 font-mono text-xs tracking-[0.26em] text-lime uppercase sm:text-[13px]"
+                >
                   {profile.headline}
                 </p>
 
-                <p className="mt-4 max-w-lg text-[15px] leading-relaxed font-light text-fg-soft sm:text-[17px]">
+                <p
+                  style={{ "--d": "370ms" } as React.CSSProperties}
+                  className="hero-in mt-4 max-w-lg text-[15px] leading-relaxed font-light text-fg-soft sm:text-[17px]"
+                >
                   {profile.bio}
                 </p>
               </div>
 
-              <div className="relative justify-self-center p-3 sm:p-3.5 md:justify-self-end">
+              <div
+                style={{ "--d": "220ms" } as React.CSSProperties}
+                className="hero-in relative justify-self-center p-3 sm:p-3.5 md:justify-self-end"
+              >
                 <div
                   aria-hidden="true"
                   className="pointer-events-none absolute -inset-6 -z-10 rounded-full bg-lime/[0.08] blur-3xl"
@@ -752,7 +778,7 @@ export default async function HomePage() {
             <a
               href="#top"
               aria-label={`${profile.full_name}, home`}
-              className="inline-grid h-16 w-16 place-items-center rounded-full border border-fg/15 bg-glass transition-colors hover:border-lime/50"
+              className="inline-grid h-16 w-16 place-items-center rounded-md border border-fg/15 bg-glass transition-colors hover:border-lime/50"
             >
               <Logo size={44} />
             </a>

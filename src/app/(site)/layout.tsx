@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { IntroReveal } from "@/components/intro-reveal";
 import { MotionLayer } from "@/components/motion-layer";
 import { getPublicPortfolioData } from "@/lib/data";
 
@@ -12,6 +13,7 @@ export default async function SiteLayout({
 
   return (
     <>
+      <IntroReveal />
       <Suspense fallback={null}>
         <MotionLayer
           showExperience={settings.show_experience && experiences.length > 0}

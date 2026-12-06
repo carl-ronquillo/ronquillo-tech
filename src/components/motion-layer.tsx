@@ -619,7 +619,7 @@ export function MotionLayer({
           <Link
             href={isHome ? "#top" : "/"}
             aria-label="Carl Ronquillo, home"
-            className="inline-grid h-12 w-12 place-items-center rounded-full border border-fg/15 bg-black/50 transition-colors hover:border-lime/60 sm:h-[52px] sm:w-[52px]"
+            className="inline-grid h-12 w-12 place-items-center rounded-md border border-fg/15 bg-black/50 transition-colors hover:border-lime/60 sm:h-[52px] sm:w-[52px]"
           >
             <Logo size={38} className="h-9 w-9 sm:h-[38px] sm:w-[38px]" />
           </Link>
@@ -674,7 +674,7 @@ export function MotionLayer({
           className="fixed inset-0 z-50 flex flex-col justify-between bg-ink-950/95 px-6 pt-5 pb-8 backdrop-blur-xl md:hidden"
         >
           <div className="flex items-center justify-between">
-            <span className="inline-grid h-12 w-12 place-items-center rounded-full border border-fg/15 bg-black/50">
+            <span className="inline-grid h-12 w-12 place-items-center rounded-md border border-fg/15 bg-black/50">
               <Logo size={36} />
             </span>
             <button

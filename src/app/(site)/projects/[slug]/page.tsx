@@ -70,7 +70,7 @@ export default async function ProjectDetailPage({ params }: ProjectPageProps) {
     <main id="main-content" className="flex-1 text-fg">
       <div className="site-container pt-24 pb-16">
         <div className="flex flex-wrap items-center gap-4 border-b border-fg/15 pb-6">
-          <Link id="nav-logo" href="/" aria-label="Carl Ronquillo, home" className="grid h-[52px] w-[52px] place-items-center rounded-full border border-fg/15 bg-glass transition-colors hover:border-lime/50"><Logo size={38} /></Link>
+          <Link id="nav-logo" href="/" aria-label="Carl Ronquillo, home" className="grid h-[52px] w-[52px] place-items-center rounded-md border border-fg/15 bg-glass transition-colors hover:border-lime/50"><Logo size={38} /></Link>
           <Link
             href="/#work"
             className="inline-flex min-h-11 items-center gap-2 font-mono text-xs tracking-wider text-mute uppercase transition-colors hover:text-fg"
