@@ -322,7 +322,7 @@ export function Stories({ items }: { items: StoryItem[] }) {
                 onClick={close}
                 className="btn-lime pointer-events-auto relative z-30 mt-1"
               >
-                <span>View case study</span>
+                <span>View project</span>
                 <span aria-hidden="true">↗</span>
               </Link>
               <p className="text-center font-mono text-[10px] tracking-wider text-fg-soft/60 uppercase">

@@ -945,7 +945,7 @@ function ProjectCard({
             </ul>
           )}
           <p className="mt-4 inline-flex min-h-11 items-center gap-1.5 font-mono text-xs font-medium tracking-wider text-lime uppercase">
-            <span>View case study</span>
+            <span>View project</span>
             <span
               aria-hidden="true"
               className="transition-transform duration-300 group-hover:translate-x-1 group-hover:-translate-y-1"

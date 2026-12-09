@@ -250,9 +250,9 @@ insert into public.projects (
 ),
 (
   'zuno-workout-planner',
-  'Zuno: Offline-First Workout Planner & Nutrition Tracker',
-  'Offline-first Android fitness and nutrition app built with Flutter, encrypted Drift/SQLCipher local storage, Supabase Edge Functions, and a multi-provider AI coach.',
-  E'Engineered an offline-first Android workout planner and nutrition tracker designed for experienced lifters. Local workouts, sets, rest timers, body metrics, and cached foods run entirely on device via Drift and SQLCipher with an outbox sync queue backed by Supabase Postgres and Row Level Security.\n\nBuilt a rule-based progression and recovery engine alongside optional AI coaching and meal photo estimation powered by Supabase Edge Functions, plus a floating Android overlay rest timer, barcode food scanning, and a dedicated admin approval dashboard.',
+  'Zuno: Mobile Workout Planner & Nutrition Tracker',
+  'Mobile Android fitness and nutrition app built with Flutter, encrypted Drift/SQLCipher local storage, Supabase Edge Functions, and a multi-provider AI coach.',
+  E'Engineered a mobile Android workout planner and nutrition tracker designed for experienced lifters. Local workouts, sets, rest timers, body metrics, and cached foods run entirely on device via Drift and SQLCipher with an outbox sync queue backed by Supabase Postgres and Row Level Security.\n\nBuilt a rule-based progression and recovery engine alongside optional AI coaching and meal photo estimation powered by Supabase Edge Functions, plus a floating Android overlay rest timer, barcode food scanning, and a dedicated admin approval dashboard.',
   array[
     'Built offline-first local persistence and sync outbox using Drift and encrypted SQLCipher storage',
     'Implemented an unordered workout checklist, double progression and plateau detection rules, and a floating Android overlay rest timer',
