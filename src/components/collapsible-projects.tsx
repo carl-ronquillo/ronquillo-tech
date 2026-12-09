@@ -59,14 +59,7 @@ export function CollapsibleProjects({
           aria-controls={panelId}
           className="group inline-flex min-h-12 items-center gap-3 rounded-full border border-fg/18 bg-[#090e09]/85 px-6 py-3 font-mono text-xs tracking-[0.14em] text-fg uppercase backdrop-blur-md transition-all duration-300 hover:border-lime/55 hover:text-lime"
         >
-          <span>
-            {open
-              ? "Show fewer projects"
-              : `Show ${count} more ${count === 1 ? "project" : "projects"}`}
-          </span>
-          <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-lime/15 px-1.5 font-mono text-[10px] text-lime">
-            {open ? "−" : `+${count}`}
-          </span>
+          <span>{open ? "Show fewer projects" : "Show more projects"}</span>
           <svg
             viewBox="0 0 16 16"
             fill="none"

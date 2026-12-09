@@ -275,33 +275,6 @@ insert into public.projects (
   true,
   false,
   5
-),
-(
-  'ronquillo-portfolio',
-  'Personal Developer Portfolio & Private CMS',
-  'Editorial portfolio and private admin CMS built with Next.js 16, React 19, TypeScript, Supabase, and a custom zero-dependency WebGL liquid-wave and particle shader.',
-  E'Designed and engineered this personal portfolio and private content management system from scratch with zero external animation or icon libraries. Public pages use Next.js 16 Cache Components and cookie-less Supabase reads for fast static delivery, paired with a custom raw WebGL background rendering liquid waves and 3D additive floating particles.\n\nBuilt a private admin dashboard protected by Supabase Auth, an admin allowlist table, Row Level Security, and server-side Zod validation for managing profile details, projects, skills, certificates, experiences, media uploads, and PDF resume storage.',
-  array[
-    'Authored a zero-dependency raw WebGL renderer combining a scroll-reactive liquid-wave fragment shader with 3D additive floating spark particles',
-    'Built a private admin CMS with Supabase Auth, RLS policies, Zod schema validation, magic-byte PDF verification, and instant cache tag invalidation',
-    'Integrated a live 365-day GitHub contribution heatmap, interactive project story modal, and scroll-driven experience timeline',
-    'Deployed on Vercel with custom domain routing, strict security headers, and a GitHub Actions keep-alive cron workflow for Supabase'
-  ],
-  'Full Stack Developer',
-  '2026-12',
-  null,
-  true,
-  'Dec 2026 – Present',
-  'solo',
-  1,
-  array[]::text[],
-  array['Next.js', 'React', 'TypeScript', 'Tailwind CSS', 'Supabase', 'PostgreSQL', 'WebGL', 'GLSL', 'Zod', 'Vercel', 'GitHub Actions'],
-  'https://github.com/carl-ronquillo/ronquillo-tech',
-  false,
-  'https://carlronquillo.tech',
-  true,
-  false,
-  6
 )
 on conflict (slug) do nothing;
 
