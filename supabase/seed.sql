@@ -58,7 +58,9 @@ begin
       (cat_lang, 'JavaScript', 3),
       (cat_lang, 'TypeScript', 4),
       (cat_lang, 'Java', 5),
-      (cat_lang, 'SQL', 6);
+      (cat_lang, 'SQL', 6),
+      (cat_lang, 'Dart', 7),
+      (cat_lang, 'GLSL', 8);
 
     -- Backend
     insert into public.skills (category_id, name, sort_order) values
@@ -66,7 +68,10 @@ begin
       (cat_backend, 'Node.js', 2),
       (cat_backend, 'Express.js', 3),
       (cat_backend, 'Flask', 4),
-      (cat_backend, 'FastAPI', 5);
+      (cat_backend, 'FastAPI', 5),
+      (cat_backend, 'Supabase Edge Functions', 6),
+      (cat_backend, 'Deno', 7),
+      (cat_backend, 'Zod', 8);
 
     -- Frontend
     insert into public.skills (category_id, name, sort_order) values
@@ -75,14 +80,20 @@ begin
       (cat_frontend, 'InertiaJS', 3),
       (cat_frontend, 'Bootstrap', 4),
       (cat_frontend, 'Tailwind CSS', 5),
-      (cat_frontend, 'Chart.js', 6);
+      (cat_frontend, 'Chart.js', 6),
+      (cat_frontend, 'Flutter', 7),
+      (cat_frontend, 'Riverpod', 8),
+      (cat_frontend, 'WebGL', 9);
 
     -- Databases
     insert into public.skills (category_id, name, sort_order) values
       (cat_db, 'PostgreSQL', 1),
       (cat_db, 'MySQL', 2),
       (cat_db, 'MongoDB', 3),
-      (cat_db, 'Supabase', 4);
+      (cat_db, 'Supabase', 4),
+      (cat_db, 'SQLite', 5),
+      (cat_db, 'Drift', 6),
+      (cat_db, 'SQLCipher', 7);
 
     -- Machine Learning & AI
     insert into public.skills (category_id, name, sort_order) values
@@ -95,7 +106,9 @@ begin
       (cat_ml, 'HuggingFace sentence-transformers', 7),
       (cat_ml, 'LangChain', 8),
       (cat_ml, 'Groq API', 9),
-      (cat_ml, 'OpenAI GPT-OSS', 10);
+      (cat_ml, 'OpenAI GPT-OSS', 10),
+      (cat_ml, 'OpenRouter API', 11),
+      (cat_ml, 'Cloudflare Workers AI', 12);
 
     -- Developer Tools
     insert into public.skills (category_id, name, sort_order) values
@@ -114,7 +127,10 @@ begin
       (cat_tools, 'Cursor', 13),
       (cat_tools, 'GitHub Copilot', 14),
       (cat_tools, 'Claude', 15),
-      (cat_tools, 'Google Antigravity', 16);
+      (cat_tools, 'Google Antigravity', 16),
+      (cat_tools, 'Vercel', 17),
+      (cat_tools, 'GitHub Actions', 18),
+      (cat_tools, 'Android SDK', 19);
   end if;
 end $$;
 
@@ -231,6 +247,61 @@ insert into public.projects (
   true,
   false,
   4
+),
+(
+  'zuno-workout-planner',
+  'Zuno: Offline-First Workout Planner & Nutrition Tracker',
+  'Offline-first Android fitness and nutrition app built with Flutter, encrypted Drift/SQLCipher local storage, Supabase Edge Functions, and a multi-provider AI coach.',
+  E'Engineered an offline-first Android workout planner and nutrition tracker designed for experienced lifters. Local workouts, sets, rest timers, body metrics, and cached foods run entirely on device via Drift and SQLCipher with an outbox sync queue backed by Supabase Postgres and Row Level Security.\n\nBuilt a rule-based progression and recovery engine alongside optional AI coaching and meal photo estimation powered by Supabase Edge Functions, plus a floating Android overlay rest timer, barcode food scanning, and a dedicated admin approval dashboard.',
+  array[
+    'Built offline-first local persistence and sync outbox using Drift and encrypted SQLCipher storage',
+    'Implemented an unordered workout checklist, double progression and plateau detection rules, and a floating Android overlay rest timer',
+    'Created nutrition tracking with Mifflin-St Jeor macro targets, USDA FoodData Central proxy, barcode scanning, and AI meal photo estimation',
+    'Developed 8 Supabase Edge Functions in Deno covering multi-provider AI coaching (Groq, OpenRouter, Cloudflare Workers AI), Gmail SMTP notifications, and GDPR data export',
+    'Added a dedicated admin dashboard for user approvals, AI rate limits, exercise catalog management, and audit logging'
+  ],
+  'Mobile & Full Stack Developer',
+  '2026-12',
+  null,
+  true,
+  'Dec 2026 – Present',
+  'solo',
+  1,
+  array[]::text[],
+  array['Flutter', 'Dart', 'Riverpod', 'Drift', 'SQLCipher', 'Supabase', 'PostgreSQL', 'Supabase Edge Functions', 'Deno', 'Groq API', 'OpenRouter API', 'Cloudflare Workers AI', 'GitHub Actions'],
+  null,
+  true,
+  null,
+  true,
+  false,
+  5
+),
+(
+  'ronquillo-portfolio',
+  'Personal Developer Portfolio & Private CMS',
+  'Editorial portfolio and private admin CMS built with Next.js 16, React 19, TypeScript, Supabase, and a custom zero-dependency WebGL liquid-wave and particle shader.',
+  E'Designed and engineered this personal portfolio and private content management system from scratch with zero external animation or icon libraries. Public pages use Next.js 16 Cache Components and cookie-less Supabase reads for fast static delivery, paired with a custom raw WebGL background rendering liquid waves and 3D additive floating particles.\n\nBuilt a private admin dashboard protected by Supabase Auth, an admin allowlist table, Row Level Security, and server-side Zod validation for managing profile details, projects, skills, certificates, experiences, media uploads, and PDF resume storage.',
+  array[
+    'Authored a zero-dependency raw WebGL renderer combining a scroll-reactive liquid-wave fragment shader with 3D additive floating spark particles',
+    'Built a private admin CMS with Supabase Auth, RLS policies, Zod schema validation, magic-byte PDF verification, and instant cache tag invalidation',
+    'Integrated a live 365-day GitHub contribution heatmap, interactive project story modal, and scroll-driven experience timeline',
+    'Deployed on Vercel with custom domain routing, strict security headers, and a GitHub Actions keep-alive cron workflow for Supabase'
+  ],
+  'Full Stack Developer',
+  '2026-12',
+  null,
+  true,
+  'Dec 2026 – Present',
+  'solo',
+  1,
+  array[]::text[],
+  array['Next.js', 'React', 'TypeScript', 'Tailwind CSS', 'Supabase', 'PostgreSQL', 'WebGL', 'GLSL', 'Zod', 'Vercel', 'GitHub Actions'],
+  'https://github.com/carl-ronquillo/ronquillo-tech',
+  false,
+  'https://carlronquillo.tech',
+  true,
+  false,
+  6
 )
 on conflict (slug) do nothing;
 

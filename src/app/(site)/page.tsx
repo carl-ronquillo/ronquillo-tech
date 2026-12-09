@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import { CollapsibleProjects } from "@/components/collapsible-projects";
 import { GithubActivity } from "@/components/github-activity";
 import { GitHubMark, LinkedInMark } from "@/components/icons";
 import { Logo } from "@/components/logo";
@@ -315,7 +316,7 @@ export default async function HomePage() {
                 </Reveal>
 
                 <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
-                  {projects.map((project, idx) => (
+                  {projects.slice(0, 3).map((project, idx) => (
                     <Reveal
                       key={project.id}
                       delay={(idx % 2) * 90}
@@ -329,6 +330,19 @@ export default async function HomePage() {
                     </Reveal>
                   ))}
                 </div>
+
+                {projects.length > 3 && (
+                  <CollapsibleProjects count={projects.length - 3}>
+                    {projects.slice(3).map((project, idx) => (
+                      <ProjectCard
+                        key={project.id}
+                        project={project}
+                        index={idx + 3}
+                        wide={false}
+                      />
+                    ))}
+                  </CollapsibleProjects>
+                )}
               </>
             )}
           </div>
